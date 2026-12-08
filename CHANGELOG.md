@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- New module **util** (`gametools-util`) with `CloseableScope`.
 - physics1d: universal ODE solvers and the contract of the objects they integrate, so that
   other objects of a world (a wheel spin, engine revolutions) go through the same stages as the
   rigid bodies.

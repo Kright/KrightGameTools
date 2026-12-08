@@ -78,6 +78,7 @@ lazy val root = (project in file("."))
     symbolic,
     pgaNdCodeGen,
     mathutil.jvm, mathutil.js,
+    util.jvm, util.js,
     flatarray.jvm, flatarray.js,
     vector.jvm, vector.js,
     ga,
@@ -97,6 +98,14 @@ lazy val mathutil = crossProject(JSPlatform, JVMPlatform)
   .jsSettings(jsTestsCompileNotRun)
   .settings(scalatestSettings, strictSettings)
   .settings(sonatypeSettings, name := "gametools-mathutil")
+
+// general-purpose helpers that are not about math (CloseableScope)
+lazy val util = crossProject(JSPlatform, JVMPlatform)
+  .withoutSuffixFor(JVMPlatform)
+  .in(file("util"))
+  .jsSettings(jsTestsCompileNotRun)
+  .settings(scalatestSettings, strictSettings)
+  .settings(sonatypeSettings, name := "gametools-util")
 
 lazy val flatarray = crossProject(JSPlatform, JVMPlatform)
   .withoutSuffixFor(JVMPlatform)

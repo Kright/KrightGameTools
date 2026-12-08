@@ -43,6 +43,7 @@ You don't need all the modules listed below: pick the ones you use, see [module 
 ```scala
 libraryDependencies ++= Seq(
   "me.kright" %% "gametools-mathutil" % "0.12.0",
+  "me.kright" %% "gametools-util" % "0.12.0",
   "me.kright" %% "gametools-flatarray" % "0.12.0",
   "me.kright" %% "gametools-vector" % "0.12.0",
   "me.kright" %% "gametools-matrix" % "0.12.0",
@@ -68,6 +69,7 @@ Note: suffix `_3` is for Scala 3.
 ```groovy
 dependencies {
   implementation 'me.kright:gametools-mathutil_3:0.12.0'
+  implementation 'me.kright:gametools-util_3:0.12.0'
   implementation 'me.kright:gametools-flatarray_3:0.12.0'
   implementation 'me.kright:gametools-vector_3:0.12.0'
   implementation 'me.kright:gametools-matrix_3:0.12.0'
@@ -102,6 +104,8 @@ the narrowest-result-type rule) are described in [pga-concepts.md](pga-concepts.
 
 * [**mathutil**](mathutil/README.md): small utilities shared by the other modules - fast math operations, fast ranges
   for loop iterations, precision-related helpers.
+* [**util**](util/README.md): general-purpose helpers that are not about math - `CloseableScope`, which closes all
+  the resources of an owner in one call.
 * [**flatarray**](flatarray/README.md): flat storage of small all-Double structs (PGA points, vectors, rotors,
   triangles, etc.) as runs of `Double`s in an `Array[Double]`: the `FlatDoubleSerializer` typeclass (derivable,
   recursing into nested case classes) plus `FlatArray`/`FlatBuffer`/`FlatView` with a compile-time-inlined hot
@@ -146,7 +150,8 @@ the narrowest-result-type rule) are described in [pga-concepts.md](pga-concepts.
 
 An arrow means "depends on". Only the published modules are shown, and transitive dependencies are omitted.
 The dashed [arrayview](https://github.com/kright/arrayView) is my own library too, under the same MIT license, it
-just lives in a separate repository. vector is standalone: no other published module depends on it.
+just lives in a separate repository. vector is standalone: no other published module depends on it. util has no
+dependencies and no published module depends on it.
 
 ```mermaid
 graph TD
@@ -167,6 +172,7 @@ graph TD
     flatarray --> mathutil
     matrix --> mathutil
     matrix --> arrayview["arrayview (separate repo)"]
+    util
     style arrayview stroke-dasharray: 5 5
 ```
 
