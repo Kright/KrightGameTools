@@ -113,6 +113,7 @@ object Pga2dScalaAlgebra extends ScalaPgaAlgebra:
     DefConvertTo(),
     DefProjection(),
     DefMotorAndRotorAxes(),
+    DefMotorOrigin(),
   )
 
   override val binaryOperations = ArraySeq(
@@ -133,6 +134,7 @@ object Pga2dScalaAlgebra extends ScalaPgaAlgebra:
   override val companionObjectOperations = ArraySeq(
     DefVariablesComponentsCount(),
     DefZeroObjectMethods(),
+    DefBasisVectors(),
     DefMethodsIfAnyPoint(),
     DefObjectMethodsForTranslator(),
     DefObjectMethodsForRotor(),

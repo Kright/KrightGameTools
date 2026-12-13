@@ -374,6 +374,9 @@ final case class Pga3dMotor(s: Double = 0.0,
   def axisZ: Pga3dVector =
     toRotorUnsafe.axisZ
 
+  def origin: Pga3dPoint =
+    sandwich(Pga3dPointCenter).toPoint
+
   /**
    * Spherical linear interpolation along the geodesic from this (t = 0) to b (t = 1),
    * with constant angular velocity. Computes this * (this.reverse.geometric(b))^t via log/exp.

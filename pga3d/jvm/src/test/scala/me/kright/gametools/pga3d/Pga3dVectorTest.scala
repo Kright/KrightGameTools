@@ -4,9 +4,7 @@ import org.scalatest.funsuite.AnyFunSuiteLike
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 
 class Pga3dVectorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
-  private val x = Pga3dVector(1, 0, 0)
-  private val y = Pga3dVector(0, 1, 0)
-  private val z = Pga3dVector(0, 0, 1)
+  import Pga3dVector.{x, y, z}
 
   test("crossRightHanded and crossLeftHanded of basis vectors") {
     assert(Pga3dVector.crossRightHanded(x, y) == z)

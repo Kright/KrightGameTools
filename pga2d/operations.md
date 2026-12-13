@@ -287,6 +287,7 @@ by a `Double`. Companion-object helpers (e.g. `Pga2dRotor.rotation`) are not lis
 - `toPointUnsafe: Pga2dPoint`
 - `axisX: Pga2dVector`
 - `axisY: Pga2dVector`
+- `origin: Pga2dPoint`
 
 ### Pga2dLine
 

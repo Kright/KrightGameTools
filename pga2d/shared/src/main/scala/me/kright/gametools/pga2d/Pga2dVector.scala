@@ -752,6 +752,9 @@ object Pga2dVector:
 
   val zero: Pga2dVector = Pga2dVector(0.0, 0.0)
 
+  val x: Pga2dVector = Pga2dVector(1.0, 0.0)
+  val y: Pga2dVector = Pga2dVector(0.0, 1.0)
+
   def blade2(wx: Double, wy: Double): Pga2dVector =
     Pga2dVector(
       x = -wy,

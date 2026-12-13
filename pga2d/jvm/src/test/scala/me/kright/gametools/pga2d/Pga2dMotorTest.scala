@@ -29,6 +29,14 @@ class Pga2dMotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
     }
   }
 
+  test("motor origin is the image of the center point, for any motor scale") {
+    forAll(Pga2dGenerators.normalizedMotors, MinSuccessful(1000)) { motor =>
+      val expected = motor.sandwich(Pga2dPoint(0.0, 0.0)).toPoint
+      assert((motor.origin - expected).norm < 1e-14)
+      assert(((motor * 3.0).origin - expected).norm < 1e-14)
+    }
+  }
+
   test("motor to translator and rotor") {
     forAll(Pga2dGenerators.normalizedMotors, MinSuccessful(1000)) { motor =>
       val (t, r) = motor.toTranslatorAndRotor

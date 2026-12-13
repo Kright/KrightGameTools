@@ -290,6 +290,9 @@ final case class Pga2dMotor(s: Double = 0.0,
   def axisY: Pga2dVector =
     toRotorUnsafe.axisY
 
+  def origin: Pga2dPoint =
+    sandwich(Pga2dPointCenter).toPoint
+
   infix def geometric(r: Pga2dMotor): Pga2dMotor =
     Pga2dMotor(
       s = (r.s * s - r.xy * xy),

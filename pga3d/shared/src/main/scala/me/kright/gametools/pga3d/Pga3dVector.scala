@@ -1083,6 +1083,10 @@ object Pga3dVector:
 
   val zero: Pga3dVector = Pga3dVector(0.0, 0.0, 0.0)
 
+  val x: Pga3dVector = Pga3dVector(1.0, 0.0, 0.0)
+  val y: Pga3dVector = Pga3dVector(0.0, 1.0, 0.0)
+  val z: Pga3dVector = Pga3dVector(0.0, 0.0, 1.0)
+
   def blade3(wxy: Double, wxz: Double, wyz: Double): Pga3dVector =
     Pga3dVector(
       x = -wyz,

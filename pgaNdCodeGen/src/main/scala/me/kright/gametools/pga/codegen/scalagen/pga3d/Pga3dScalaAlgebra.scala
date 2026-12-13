@@ -134,6 +134,7 @@ object Pga3dScalaAlgebra extends ScalaPgaAlgebra:
     DefConvertTo(),
     DefProjection(),
     DefMotorAndRotorAxes(),
+    DefMotorOrigin(),
     DefRotorProjectToRotationInPlane(),
     DefInterpolation(),
   )
@@ -156,6 +157,7 @@ object Pga3dScalaAlgebra extends ScalaPgaAlgebra:
   override val companionObjectOperations = ArraySeq(
     DefVariablesComponentsCount(),
     DefZeroObjectMethods(),
+    DefBasisVectors(),
     DefMethodsIfAnyPoint(),
     DefObjectMethodsForTranslator(),
     DefObjectMethodsForRotor(),
