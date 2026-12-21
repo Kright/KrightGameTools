@@ -320,6 +320,7 @@ by a `Double`. Companion-object helpers (e.g. `Pga3dRotor.rotation`) are not lis
 - `axisY: Pga3dVector`
 - `axisZ: Pga3dVector`
 - `origin: Pga3dPoint`
+- `toMatrix4d: ArrayView2dFlat[Double]`
 - `slerp(b: Pga3dMotor, t: Double): Pga3dMotor`
 - `nlerp(b: Pga3dMotor, t: Double): Pga3dMotor`
 

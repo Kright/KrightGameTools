@@ -288,6 +288,7 @@ by a `Double`. Companion-object helpers (e.g. `Pga2dRotor.rotation`) are not lis
 - `axisX: Pga2dVector`
 - `axisY: Pga2dVector`
 - `origin: Pga2dPoint`
+- `toMatrix3d: ArrayView2dFlat[Double]`
 
 ### Pga2dLine
 

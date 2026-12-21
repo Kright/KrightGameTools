@@ -148,3 +148,10 @@ class Pga2dTransformTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
       assert((Pga2dTransform.id.reverseSandwich(p) - p).norm < eps)
     }
   }
+
+  test("toMatrix3d is the matrix of the sandwich") {
+    forAll(Pga2dGenerators.normalizedMotors, Pga2dGenerators.projectivePoints) { (motor, p) =>
+      val transform = Pga2dTransform.fromNormalized(motor)
+      assert((Pga2dMatrix.multiply(transform.toMatrix3d, p) - transform.sandwich(p)).norm < 1e-12)
+    }
+  }

@@ -135,6 +135,7 @@ object Pga3dScalaAlgebra extends ScalaPgaAlgebra:
     DefProjection(),
     DefMotorAndRotorAxes(),
     DefMotorOrigin(),
+    DefMotorToMatrix(),
     DefRotorProjectToRotationInPlane(),
     DefInterpolation(),
   )

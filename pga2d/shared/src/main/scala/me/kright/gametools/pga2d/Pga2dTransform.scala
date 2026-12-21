@@ -1,5 +1,7 @@
 package me.kright.gametools.pga2d
 
+import me.kright.arrayview.ArrayView2dFlat
+import me.kright.gametools.matrix.Matrix3d
 import me.kright.gametools.flatarray.FlatDoubleSerializer
 import me.kright.gametools.mathutil.CanEqualWithEps
 
@@ -188,6 +190,13 @@ final case class Pga2dTransform(motor: Pga2dMotor,
       x = txRev,
       y = tyRev,
     )
+
+  def toMatrix3d: ArrayView2dFlat[Double] =
+    Matrix3d(Array(
+      cos, sin, tx,
+      -sin, cos, ty,
+      0.0, 0.0, 1.0,
+    ))
 
 
 object Pga2dTransform:

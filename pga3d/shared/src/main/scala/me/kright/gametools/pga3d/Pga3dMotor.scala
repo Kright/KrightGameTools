@@ -1,6 +1,8 @@
 package me.kright.gametools.pga3d
 
 import scala.annotation.targetName
+import me.kright.arrayview.ArrayView2dFlat
+import me.kright.gametools.matrix.Matrix4d
 import me.kright.gametools.flatarray.FlatDoubleSerializer
 import me.kright.gametools.mathutil.CanEqualWithEps
 
@@ -376,6 +378,26 @@ final case class Pga3dMotor(s: Double = 0.0,
 
   def origin: Pga3dPoint =
     sandwich(Pga3dPointCenter).toPoint
+
+  def toMatrix4d: ArrayView2dFlat[Double] =
+    Matrix4d(Array(
+      ((s * s + yz * yz) - (xy * xy + xz * xz)),
+      2.0 * (s * xy - xz * yz),
+      2.0 * (s * xz + xy * yz),
+      2.0 * (-(i * yz + s * wx) - (wy * xy + wz * xz)),
+      2.0 * (-s * xy - xz * yz),
+      ((s * s + xz * xz) - (xy * xy + yz * yz)),
+      2.0 * (s * yz - xy * xz),
+      2.0 * ((i * xz + wx * xy) - (s * wy + wz * yz)),
+      2.0 * (xy * yz - s * xz),
+      2.0 * (-s * yz - xy * xz),
+      ((s * s + xy * xy) - (xz * xz + yz * yz)),
+      2.0 * ((wx * xz + wy * yz) - (i * xy + s * wz)),
+      0.0,
+      0.0,
+      0.0,
+      ((s * s + xy * xy) + (xz * xz + yz * yz)),
+    ))
 
   /**
    * Spherical linear interpolation along the geodesic from this (t = 0) to b (t = 1),

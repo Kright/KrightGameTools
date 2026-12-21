@@ -41,6 +41,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - benchmark: `Rk4BodiesCountBenchmark` - one RK4 step for 2, 10 and 100 bodies;
   `BodiesArrayDispatchBenchmark` - the bodies array against a uniform array with shared
   loops and `IntegrableAnyArray`.
+- pga3d, pga2d: `toMatrix4d` of `Pga3dMotor`, `Pga3dTransform` and `Pga3dProjectiveTransform`, `toMatrix3d` in 2d.
 
 ### Changed (breaking)
 

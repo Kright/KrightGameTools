@@ -2,7 +2,7 @@ package me.kright.gametools.pga.codegen.scalagen.common
 
 import me.kright.gametools.ga.*
 import me.kright.gametools.pga.codegen.common.{MultivectorField, MultivectorSubClass}
-import me.kright.gametools.pga.codegen.scalagen.common.ops.DefVariablesComponentsCount
+import me.kright.gametools.pga.codegen.scalagen.common.ops.{DefMotorToMatrix, DefVariablesComponentsCount}
 import me.kright.gametools.symbolic.Sym
 import me.kright.gametools.symbolic.transform.simplifiers.ReplaceSumOrProduct
 import me.kright.gametools.mathutil.Sign
@@ -57,11 +57,12 @@ class ScalaMultivectorSubClass(name: String,
     ("/**" +: all.map(l => if (l.isEmpty) " *" else s" * $l") :+ " */").mkString("\n")
 
   override def generateImports(): String =
-    """import scala.annotation.targetName
-      |import me.kright.gametools.flatarray.FlatDoubleSerializer
-      |import me.kright.gametools.mathutil.CanEqualWithEps
-      |
-      |""".stripMargin
+    val matrixImports = if (this == algebra.motor) DefMotorToMatrix.imports else ""
+    s"""import scala.annotation.targetName
+       |${matrixImports}import me.kright.gametools.flatarray.FlatDoubleSerializer
+       |import me.kright.gametools.mathutil.CanEqualWithEps
+       |
+       |""".stripMargin
 
   def makeSymbolic(instanceName: String): MultiVector[Sym] =
     if (name == "Double") {

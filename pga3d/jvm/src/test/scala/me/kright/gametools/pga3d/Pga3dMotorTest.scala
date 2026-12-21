@@ -1,5 +1,6 @@
 package me.kright.gametools.pga3d
 
+import me.kright.gametools.matrix.{*, given}
 import org.scalatest.funsuite.AnyFunSuiteLike
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 
@@ -34,5 +35,13 @@ class Pga3dMotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
       val (t, q) = motor.toTranslatorAndRotor
       val restored = t.geometric(q)
       assert((restored - motor).norm < 1e-15)
+    }
+  }
+
+  test("toMatrix4d is the matrix of the sandwich") {
+    forAll(Pga3dGenerators.anyMotors, Pga3dGenerators.projectivePoints) { (motor, p) =>
+      val moved = motor.sandwich(p)
+      val column = motor.toMatrix4d * matrixFromValues(4, 1)(p.x, p.y, p.z, p.w)
+      assert(column.equalsWithEps(matrixFromValues(4, 1)(moved.x, moved.y, moved.z, moved.w), 1e-12), column.show)
     }
   }

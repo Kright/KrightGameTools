@@ -1,6 +1,8 @@
 package me.kright.gametools.pga2d
 
 import scala.annotation.targetName
+import me.kright.arrayview.ArrayView2dFlat
+import me.kright.gametools.matrix.Matrix3d
 import me.kright.gametools.flatarray.FlatDoubleSerializer
 import me.kright.gametools.mathutil.CanEqualWithEps
 
@@ -292,6 +294,19 @@ final case class Pga2dMotor(s: Double = 0.0,
 
   def origin: Pga2dPoint =
     sandwich(Pga2dPointCenter).toPoint
+
+  def toMatrix3d: ArrayView2dFlat[Double] =
+    Matrix3d(Array(
+      (s * s - xy * xy),
+      2.0 * s * xy,
+      2.0 * (-s * wx - wy * xy),
+      -2.0 * s * xy,
+      (s * s - xy * xy),
+      2.0 * (wx * xy - s * wy),
+      0.0,
+      0.0,
+      (s * s + xy * xy),
+    ))
 
   infix def geometric(r: Pga2dMotor): Pga2dMotor =
     Pga2dMotor(

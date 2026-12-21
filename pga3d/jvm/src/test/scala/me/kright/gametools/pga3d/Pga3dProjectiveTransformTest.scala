@@ -1,6 +1,7 @@
 package me.kright.gametools.pga3d
 
 import me.kright.gametools.flatarray.FlatDoubleSerializer
+import me.kright.gametools.matrix.{*, given}
 import org.scalatest.funsuite.AnyFunSuiteLike
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 
@@ -156,5 +157,14 @@ class Pga3dProjectiveTransformTest extends AnyFunSuiteLike with ScalaCheckProper
     forAll(Pga3dGenerators.bivectors) { b =>
       assert((Pga3dProjectiveTransform.id.sandwich(b) - b).norm < eps)
       assert((Pga3dProjectiveTransform.id.reverseSandwich(b) - b).norm < eps)
+    }
+  }
+
+  test("toMatrix4d is the matrix of the sandwich") {
+    forAll(Pga3dGenerators.anyMotors, Pga3dGenerators.projectivePoints) { (motor, p) =>
+      val transform = Pga3dProjectiveTransform(motor)
+      val moved = transform.sandwich(p)
+      val column = transform.toMatrix4d * matrixFromValues(4, 1)(p.x, p.y, p.z, p.w)
+      assert(column.equalsWithEps(matrixFromValues(4, 1)(moved.x, moved.y, moved.z, moved.w), 1e-12), column.show)
     }
   }

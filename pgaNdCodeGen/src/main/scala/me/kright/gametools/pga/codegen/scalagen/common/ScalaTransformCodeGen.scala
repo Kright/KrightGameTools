@@ -3,6 +3,7 @@ package me.kright.gametools.pga.codegen.scalagen.common
 import me.kright.gametools.ga.MultiVector
 import me.kright.gametools.mathutil.Sign
 import me.kright.gametools.pga.codegen.common.MultivectorField
+import me.kright.gametools.pga.codegen.scalagen.common.ops.DefMotorToMatrix
 import me.kright.gametools.symbolic.{Sym, Symbolic, SymbolicStr}
 import me.kright.gametools.symbolic.transform.simplifiers.ReplaceSumOrProduct
 
@@ -201,9 +202,9 @@ class ScalaTransformCodeGen(protected val normalized: Boolean)(using protected v
   override def targetPackage: String = algebra.targetPackage
 
   override def generateImports(): String =
-    """import me.kright.gametools.flatarray.FlatDoubleSerializer
-      |import me.kright.gametools.mathutil.CanEqualWithEps
-      |""".stripMargin
+    s"""${DefMotorToMatrix.imports}import me.kright.gametools.flatarray.FlatDoubleSerializer
+       |import me.kright.gametools.mathutil.CanEqualWithEps
+       |""".stripMargin
 
   override def generateClassDoc(): String =
     val rLine = rotationDocLines
@@ -322,6 +323,17 @@ class ScalaTransformCodeGen(protected val normalized: Boolean)(using protected v
       code(resultCls.makeConstructor(result))
     }
 
+  private def generateToMatrix(code: ScalaCodeBuilder): Unit =
+    def cachedName(entry: Sym): String =
+      resolve(entry) match
+        case Some((name, _)) if normalized && name == normSquareName => "1.0"
+        case Some((name, negated)) => if (negated) s"-$name" else name
+        case None =>
+          require(isZero(entry), s"toMatrix: $entry is not a cached coefficient")
+          "0.0"
+
+    DefMotorToMatrix.generateMethod(code, DefMotorToMatrix.sandwichRows(motorSelf).map(_.map(cachedName)), entriesSeparator = ", ")
+
   private def generateApply(code: ScalaCodeBuilder): Unit =
     if (normalized) {
       code(s"\n/** the transform of motor.renormalized - safe for any input;")
@@ -403,6 +415,7 @@ class ScalaTransformCodeGen(protected val normalized: Boolean)(using protected v
       for (cls <- supportedClasses; op <- ArraySeq(forwardOp, reverseOp)) {
         generateMethod(code, op, cls)
       }
+      generateToMatrix(code)
     }
 
     code(s"""

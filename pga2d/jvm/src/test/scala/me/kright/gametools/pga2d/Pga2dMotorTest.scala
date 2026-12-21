@@ -74,3 +74,9 @@ class Pga2dMotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
       assert((motor.sandwich(p).toMultivector - (p + v).toMultivector).norm < 1e-14)
     }
   }
+
+  test("toMatrix3d is the matrix of the sandwich") {
+    forAll(Pga2dGenerators.anyMotors, Pga2dGenerators.projectivePoints) { (motor, p) =>
+      assert((Pga2dMatrix.multiply(motor.toMatrix3d, p) - motor.sandwich(p)).norm < 1e-12)
+    }
+  }
