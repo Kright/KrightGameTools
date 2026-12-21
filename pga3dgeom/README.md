@@ -8,6 +8,7 @@
 - **Edges**: Line segments in 3D space with intersection testing
 - **Spheres, Capsules and Cylinders**: Simple bounding volumes with collision queries
 - **Rays**: Precomputed rays for efficient intersection tests against many AABBs (e.g. BVH traversal)
+- **Rectangles**: With any orientation in space
 
 ### Matrices and Cameras
 - **4x4 matrices**: From a frame, applied to points, vectors and planes
@@ -140,6 +141,19 @@ val longer = cylinder.expandAxis(d)
 // Bounds
 val aabb = cylinder.toAABB
 val sphere = cylinder.boundingSphere
+```
+
+### `Pga3dRectangle`
+A rectangle with any orientation in space. Its front is the side that `normal = halfRight x halfUp` points to.
+```scala
+// 0.6 wide and 0.34 high; right and up are perpendicular unit vectors
+val screen = Pga3dRectangle(center, halfRight = right * 0.3, halfUp = up * 0.17)
+
+// positive in front of the rectangle
+val distance = point v screen.normalizedPlane
+
+// (0, 0) is the center, (±1, ±1) are the vertices
+val middleOfTheRightSide = screen.pointAt(1.0, 0.0)
 ```
 
 ### `Pga3dRay`

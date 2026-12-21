@@ -20,6 +20,7 @@ class FlatDoubleSerializerPga3dGeomTest extends AnyFunSuiteLike with ScalaCheckP
     assert(FlatDoubleSerializer.getSize[Pga3dRay] == 6)
     assert(FlatDoubleSerializer.getSize[Pga3dCapsule] == 7)
     assert(FlatDoubleSerializer.getSize[Pga3dContact] == 7)
+    assert(FlatDoubleSerializer.getSize[Pga3dRectangle] == 9)
   }
 
   test("check serialization and deserialization") {
@@ -33,4 +34,5 @@ class FlatDoubleSerializerPga3dGeomTest extends AnyFunSuiteLike with ScalaCheckP
     myCheck(for (origin <- Pga3dPhysicsGenerators.pointIn(box); direction <- Pga3dPhysicsGenerators.vectorIn(box)) yield Pga3dRay(origin, direction))
     myCheck(for (a <- Pga3dPhysicsGenerators.pointIn(box); b <- Pga3dPhysicsGenerators.pointIn(box); r <- radii) yield Pga3dCapsule(a, b, r))
     myCheck(for (p <- Pga3dPhysicsGenerators.pointIn(box); n <- Pga3dPhysicsGenerators.vectorIn(box); d <- radii) yield Pga3dContact(p, n, d))
+    myCheck(Pga3dPhysicsGenerators.rectangleWithCenterIn(box))
   }

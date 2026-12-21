@@ -221,6 +221,17 @@ object Pga3dAABB:
     Pga3dAABB(center - extents, center + extents)
   }
 
+  def apply(rectangle: Pga3dRectangle): Pga3dAABB = {
+    val right = rectangle.halfRight
+    val up = rectangle.halfUp
+    val extents = Pga3dVector(
+      x = Math.abs(right.x) + Math.abs(up.x),
+      y = Math.abs(right.y) + Math.abs(up.y),
+      z = Math.abs(right.z) + Math.abs(up.z),
+    )
+    Pga3dAABB(rectangle.center - extents, rectangle.center + extents)
+  }
+
   @targetName("unionPoints")
   def apply(t: Iterable[Pga3dPoint]): Pga3dAABB =
     var result = Pga3dAABB(t.head)

@@ -141,8 +141,8 @@ the narrowest-result-type rule) are described in [pga-concepts.md](pga-concepts.
   a place for normalization - so your own objects are integrated together with the rigid bodies of pga3dphysics.
 * [**pga3dphysics**](pga3dphysics/README.md): some helper classes for implementing physics engine - body inertia,
   physics solvers, etc.
-* [**pga3dgeom**](pga3dgeom/README.md): classes for geometry - edges, triangles, spheres, rays, axis-aligned
-  bounding boxes
+* [**pga3dgeom**](pga3dgeom/README.md): classes for geometry - edges, triangles, spheres, rays, rectangles,
+  axis-aligned bounding boxes
 * [**pga2dgeom**](pga2dgeom/README.md): the 2d counterpart of pga3dgeom - edges, triangles, circles, rays,
   axis-aligned bounding boxes
 

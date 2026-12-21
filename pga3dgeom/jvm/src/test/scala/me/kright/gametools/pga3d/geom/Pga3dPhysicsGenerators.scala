@@ -1,6 +1,6 @@
 package me.kright.gametools.pga3d.geom
 
-import me.kright.gametools.pga3d.{Pga3dPoint, Pga3dVector}
+import me.kright.gametools.pga3d.{Pga3dGenerators, Pga3dPoint, Pga3dVector}
 import org.scalacheck.Gen
 
 object Pga3dPhysicsGenerators:
@@ -32,3 +32,11 @@ object Pga3dPhysicsGenerators:
       b <- pointIn(aabb)
       c <- pointIn(aabb)
     } yield Pga3dTriangle(a, b, c)
+
+  def rectangleWithCenterIn(aabb: Pga3dAABB): Gen[Pga3dRectangle] =
+    for {
+      center <- pointIn(aabb)
+      rotor <- Pga3dGenerators.normalizedRotors
+      halfWidth <- Gen.choose(0.1, 3.0)
+      halfHeight <- Gen.choose(0.1, 3.0)
+    } yield Pga3dRectangle(center, halfRight = rotor.axisX * halfWidth, halfUp = rotor.axisY * halfHeight)
