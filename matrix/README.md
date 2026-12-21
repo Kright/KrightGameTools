@@ -13,8 +13,7 @@ concrete `ArrayView2dFlat[Double]`.
 - arithmetic (`+`, `-`, `*`, scalar `*` and `/`, the in-place `+=`, `-=`, `*=`) with an
   fma-based multiplication;
 - `determinant` / `inverted` with hardcoded formulas for the sizes 1..4 (`Matrix2d`,
-  `Matrix3d`, `Matrix4d` expose them directly, plus the projection-matrix factories in
-  `Matrix4d`);
+  `Matrix3d`, `Matrix4d` expose them directly);
 - `SymmetricMatrixDiagonalization.eigen(m): Eigen(diagonal, vectors)` - the Jacobi
   eigendecomposition of a symmetric matrix; the eigenvalues come back as a 1d view
   (`diagonalMatrix(values)` builds the square matrix back when needed);

@@ -120,7 +120,7 @@ the narrowest-result-type rule) are described in [pga-concepts.md](pga-concepts.
   operations.
 * [**matrix**](matrix/README.md): linear algebra over `arrayview` 2d views of doubles - there is no matrix
   class, any view (including a lazy transposed one or a slice) is a matrix; multiplication, determinants,
-  the Jacobi eigendecomposition, Cholesky, projection matrices.
+  the Jacobi eigendecomposition, Cholesky.
 * [**pga2d**](pga2d/README.md): efficient library for 2d PGA with generated code and some common cases—Pga2dLine,
   Pga2dPoint, Pga2dRotor, Pga2dMotor, etc. The 2d counterpart of pga3d with the same style and terminology, except
   that a grade-1 element is called a line instead of a plane, and the analog of Pga3dRotor is Pga2dRotor with just

@@ -101,6 +101,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `Pga3dPhysicsSolverUtil`: the building blocks of the solvers over flat double arrays are in
   `OdeSolverUtil` of physics1d.
 - `Pga3dPhysicsSolver`: every Runge-Kutta solver is an `OdeSolver` of physics1d.
+- matrix: `Matrix4d.projectionCamera` and `projectionCameraZ10`, use `Pga3dViewMatrix4d.perspective` of
+  pga3dgeom. Its depth is reversed: 1 at the near plane, 0 at infinity.
 
 ### Changed
 
