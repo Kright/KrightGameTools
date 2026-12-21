@@ -29,6 +29,9 @@ object Pga3dViewMatrix4d:
     ))
     //@formatter:on
 
+  def viewThrough(rectangle: Pga3dRectangle, eye: Pga3dPoint): ArrayView2dFlat[Double] =
+    view(eye, forward = -rectangle.normal, up = rectangle.halfUp)
+
   def perspective(window: Pga3dViewWindow, near: Double): ArrayView2dFlat[Double] =
     val width = window.width
     val height = window.height

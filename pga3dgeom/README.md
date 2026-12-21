@@ -252,3 +252,11 @@ val toVulkan = Matrix4d(Array[Double](1, 0, 0, 0,  0, -1, 0, 0,  0, 0, 1, 0,  0,
 // OpenGL without glClipControl: z from -w at the near plane to w at infinity, the depth test is "less"
 val toOpenGl = Matrix4d(Array[Double](1, 0, 0, 0,  0, 1, 0, 0,  0, 0, -2, 1,  0, 0, 0, 1))
 ```
+
+A monitor as a window into the world, seen from a head off its axis:
+```scala
+// the front of the monitor faces the head
+val viewProj =
+  Pga3dViewMatrix4d.perspective(Pga3dViewWindow.through(monitor, head), near = 0.1) *
+    Pga3dViewMatrix4d.viewThrough(monitor, head)
+```

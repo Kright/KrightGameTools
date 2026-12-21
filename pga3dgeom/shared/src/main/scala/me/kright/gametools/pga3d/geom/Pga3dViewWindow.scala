@@ -49,8 +49,8 @@ object Pga3dViewWindow:
     )
 
   /**
-   * in the view from the eye that looks along `-rectangle.normal` with `rectangle.halfUp` up; the eye is on
-   * the side that the normal of the rectangle points to, which is not checked
+   * the window of [[Pga3dViewMatrix4d.viewThrough]] of the same rectangle and eye; the eye is on the side
+   * that the normal of the rectangle points to, which is not checked
    */
   def through(rectangle: Pga3dRectangle, eye: Pga3dPoint): Pga3dViewWindow =
     val halfWidth = rectangle.halfRight.norm

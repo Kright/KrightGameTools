@@ -15,6 +15,12 @@ class Pga3dViewMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyCheck
   private val cameras = Pga3dGenerators.normalizedMotors
   private val windows = Pga3dViewGenerators.windows
   private val nears = Gen.choose(0.01, 1.0)
+  private val rectangles = Pga3dPhysicsGenerators.rectangleWithCenterIn(Pga3dAABB(Pga3dPoint(-10.0, -10.0, -10.0), Pga3dPoint(10.0, 10.0, 10.0)))
+  private val placesOnRectangle = Gen.choose(-3.0, 3.0)
+  private val distances = Gen.choose(0.2, 5.0)
+  private val rectanglesAndEyes =
+    for (r <- rectangles; x <- placesOnRectangle; y <- placesOnRectangle; distance <- distances)
+      yield (r, r.pointAt(x, y) + r.normalizedNormal * distance)
 
   private def viewAlongZ(camera: Pga3dMotor): ArrayView2d[Double] =
     Pga3dViewMatrix4d.view(camera.origin, forward = camera.axisZ, up = camera.axisY)
@@ -140,5 +146,43 @@ class Pga3dViewMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyCheck
   test("viewVolume of a matrix of NaN, of infinities or of zeros has no planes") {
     for (value <- ArraySeq(Double.NaN, Double.PositiveInfinity, Double.NegativeInfinity, 0.0)) {
       assert(Pga3dViewMatrix4d.viewVolume(Matrix4d(Array.fill(16)(value))).planes.size == 0, s"a matrix of $value")
+    }
+  }
+
+  test("viewThrough: the eye is the origin, the rectangle's right and up are along +x and +y, its plane is ahead at the eye's distance from it") {
+    forAll(rectanglesAndEyes) { case (r, eye) =>
+      val view = Pga3dViewMatrix4d.viewThrough(r, eye)
+      assert(multiplyAffine(view, eye).equalsWithEps(Pga3dPoint(0, 0, 0), eps))
+      assert(multiplyAffine(view, r.halfRight).equalsWithEps(Pga3dVector(r.halfRight.norm, 0, 0), eps))
+      assert(multiplyAffine(view, r.halfUp).equalsWithEps(Pga3dVector(0, r.halfUp.norm, 0), eps))
+      assert(Math.abs(multiplyAffine(view, r.center).z - (eye v r.normalizedPlane)) < eps)
+    }
+  }
+
+  test("viewThrough with the window through the same rectangle and eye: a point is drawn where the line from the eye to it crosses the rectangle") {
+    forAll(rectanglesAndEyes, placesOnRectangle, placesOnRectangle, Gen.choose(0.1, 30.0)) { case ((r, eye), x, y, partOfWay) =>
+      val viewProj = Pga3dViewMatrix4d.perspective(Pga3dViewWindow.through(r, eye), near = 0.05) * Pga3dViewMatrix4d.viewThrough(r, eye)
+      val clip = multiply(viewProj, eye + (r.pointAt(x, y) - eye) * partOfWay)
+      assert(Math.abs(clip.x / clip.w - x) < 1e-8 && Math.abs(clip.y / clip.w - y) < 1e-8, s"($x, $y) at $partOfWay of the way: $clip")
+      assert(Math.abs(clip.w - (eye v r.normalizedPlane) * partOfWay) < 1e-8, s"$clip")
+    }
+  }
+
+  test("a mirror: a thing is drawn where the eye sees its reflection on the glass, mirrored across, and the glass is the near plane") {
+    forAll(rectangles, distances, distances, placesOnRectangle, placesOnRectangle) { (glass, eyeAboveGlass, thingAboveGlass, thingX, thingY) =>
+      val eye = glass.pointAt(0.3, -0.7) + glass.normalizedNormal * eyeAboveGlass
+      val imageOfEye = glass.plane.sandwich(eye).toPoint
+      val fromBehind = glass.copy(halfRight = -glass.halfRight)
+      val viewProj = Pga3dViewMatrix4d.perspective(Pga3dViewWindow.through(fromBehind, imageOfEye), near = eye v glass.normalizedPlane) *
+        Pga3dViewMatrix4d.viewThrough(fromBehind, imageOfEye)
+
+      val thing = glass.pointAt(thingX, thingY) + glass.normalizedNormal * thingAboveGlass
+      val reflection = glass.plane.sandwich(thing).toPoint
+      val onGlass = eye + (reflection - eye) * (eyeAboveGlass / (eyeAboveGlass + thingAboveGlass))
+      val x = (onGlass - glass.center).antiDotI(glass.halfRight) / glass.halfRight.normSquare
+      val y = (onGlass - glass.center).antiDotI(glass.halfUp) / glass.halfUp.normSquare
+      val drawn = multiply(viewProj, thing).toPoint
+      assert(Math.abs(drawn.x + x) < 1e-7 && Math.abs(drawn.y - y) < 1e-7, s"$drawn, on the glass at ($x, $y)")
+      assert(Math.abs(multiply(viewProj, onGlass).toPoint.z - 1.0) < eps)
     }
   }
