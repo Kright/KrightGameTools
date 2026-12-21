@@ -9,6 +9,7 @@
 - **Spheres, Capsules and Cylinders**: Simple bounding volumes with collision queries
 - **Rays**: Precomputed rays for efficient intersection tests against many AABBs (e.g. BVH traversal)
 - **Rectangles**: With any orientation in space
+- **Convex volumes**: Culling of spheres and boxes
 
 ### Matrices and Cameras
 - **4x4 matrices**: From a frame, applied to points, vectors and planes
@@ -154,6 +155,18 @@ val distance = point v screen.normalizedPlane
 
 // (0, 0) is the center, (±1, ±1) are the vertices
 val middleOfTheRightSide = screen.pointAt(1.0, 0.0)
+```
+
+### `Pga3dConvexVolume`
+An intersection of half-spaces: `point v plane >= 0` for every plane. `mayIntersect` is conservative: it is
+true for some shapes beside an edge or a corner that do not reach the volume.
+```scala
+// the slab -1 <= z <= 1
+val slab = Pga3dConvexVolume(ArraySeq(Pga3dPlane(0, 0, 1, 1), Pga3dPlane(0, 0, -1, 1)))
+
+val inside = slab.contains(point)
+val worthDrawing = slab.mayIntersect(sphere)
+val worthVisiting = slab.mayIntersect(aabb)
 ```
 
 ### `Pga3dRay`

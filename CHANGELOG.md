@@ -45,6 +45,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - pga3dgeom: `Pga3dMatrix4d` - 4x4 matrices applied to points, vectors and planes.
 - matrix: `Matrix4d.require4x4` is public.
 - pga3dgeom: `Pga3dRectangle`.
+- pga3dgeom: `Pga3dConvexVolume` for culling.
 
 ### Changed (breaking)
 
