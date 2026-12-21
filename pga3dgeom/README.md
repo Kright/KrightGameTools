@@ -9,6 +9,9 @@
 - **Spheres, Capsules and Cylinders**: Simple bounding volumes with collision queries
 - **Rays**: Precomputed rays for efficient intersection tests against many AABBs (e.g. BVH traversal)
 
+### Matrices and Cameras
+- **4x4 matrices**: From a frame, applied to points, vectors and planes
+
 ### Geometric Algorithms
 - **Digital Differential Analyzer (DDA)**: Efficient ray traversal through a grid
 - **Nearest Point Calculations**: Find the nearest point on geometric primitives
@@ -167,4 +170,19 @@ dda.doStep()
 
 // Access the current cell coordinates
 val (x, y, z) = (dda.x, dda.y, dda.z)
+```
+
+### `Pga3dMatrix4d`
+4x4 matrices of the [matrix](../matrix/README.md) module, applied to the column (x, y, z, 1) of a point.
+```scala
+val bodyMatrix = motor.toMatrix4d
+val frameMatrix = Pga3dMatrix4d.fromFrame(origin, ox, oy, oz)
+
+val projective: Pga3dProjectivePoint = Pga3dMatrix4d.multiply(m, point)
+
+// for a matrix with the last row (0, 0, 0, 1), which is not checked
+val moved: Pga3dPoint = Pga3dMatrix4d.multiplyAffine(bodyMatrix, point)
+
+// the plane that m takes onto the given one
+val planeBefore = Pga3dMatrix4d.preimage(m, plane)
 ```

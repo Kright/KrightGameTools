@@ -25,7 +25,7 @@ object Matrix4d:
       if (2 < xExclude) 2 else 3,
     )
 
-  private def require4x4(m: ArrayView2d[Double]): Unit = {
+  def require4x4(m: ArrayView2d[Double]): Unit = {
     require(m.w == 4)
     require(m.h == 4)
   }
