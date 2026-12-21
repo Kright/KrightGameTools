@@ -13,6 +13,7 @@
 
 ### Matrices and Cameras
 - **4x4 matrices**: From a frame, applied to points, vectors and planes
+- **View windows**: The sides of a perspective view
 
 ### Geometric Algorithms
 - **Digital Differential Analyzer (DDA)**: Efficient ray traversal through a grid
@@ -212,4 +213,16 @@ val moved: Pga3dPoint = Pga3dMatrix4d.multiplyAffine(bodyMatrix, point)
 
 // the plane that m takes onto the given one
 val planeBefore = Pga3dMatrix4d.preimage(m, plane)
+```
+
+### `Pga3dViewWindow`
+The sides of a perspective view in the plane one unit ahead of the eye.
+```scala
+val window = Pga3dViewWindow.symmetric(fovY = Math.toRadians(60), aspect = 16.0 / 9)
+
+// from the angles to the sides, as a VR runtime gives them
+val eyeWindow = Pga3dViewWindow.fromAngles(left = -0.9, right = 0.7, bottom = -0.8, top = 0.8)
+
+// the right half of the picture
+val rightHalf = window.part(fromX = 0, toX = 1, fromY = -1, toY = 1)
 ```

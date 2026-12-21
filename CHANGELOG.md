@@ -46,6 +46,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - matrix: `Matrix4d.require4x4` is public.
 - pga3dgeom: `Pga3dRectangle`.
 - pga3dgeom: `Pga3dConvexVolume` for culling.
+- pga3dgeom: `Pga3dViewWindow` - the window of a perspective view.
 
 ### Changed (breaking)
 
