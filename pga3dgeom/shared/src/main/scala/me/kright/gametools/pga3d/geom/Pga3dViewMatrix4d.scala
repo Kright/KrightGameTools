@@ -1,0 +1,53 @@
+package me.kright.gametools.pga3d.geom
+
+import me.kright.arrayview.ArrayView2dFlat
+import me.kright.gametools.matrix.Matrix4d
+import me.kright.gametools.pga3d.{Pga3dPoint, Pga3dVector}
+
+/**
+ * The matrices of a camera in a right-handed world. The conventions:
+ *  - view space, as in Direct3D: x to the right, y up, z forward. It is left-handed, so a view matrix
+ *    is a mirror and not the matrix of a motor;
+ *  - clip space, as in Direct3D, Metal and WebGPU: x and y within ±w, z from 0 to w, y up;
+ *  - the depth z / w is reversed: 1 at the near plane, falling to 0 at infinity for [[perspective]]
+ *    and at the far side of the box for [[orthographic]].
+ */
+object Pga3dViewMatrix4d:
+  /** `forward` and `up` are of any lengths and not parallel, which is not checked */
+  def view(eye: Pga3dPoint, forward: Pga3dVector, up: Pga3dVector): ArrayView2dFlat[Double] =
+    val forwardAxis = forward.normalizedByNorm
+    val rightAxis = Pga3dVector.crossRightHanded(forwardAxis, up).normalizedByNorm
+    val upAxis = Pga3dVector.crossRightHanded(rightAxis, forwardAxis)
+    //@formatter:off
+    Matrix4d(Array(
+      rightAxis.x, rightAxis.y, rightAxis.z, -rightAxis.antiDotI(eye),
+      upAxis.x, upAxis.y, upAxis.z, -upAxis.antiDotI(eye),
+      forwardAxis.x, forwardAxis.y, forwardAxis.z, -forwardAxis.antiDotI(eye),
+      0.0, 0.0, 0.0, 1.0,
+    ))
+    //@formatter:on
+
+  def perspective(window: Pga3dViewWindow, near: Double): ArrayView2dFlat[Double] =
+    val width = window.width
+    val height = window.height
+    //@formatter:off
+    Matrix4d(Array(
+      2.0 / width, 0.0, -(window.right + window.left) / width, 0.0,
+      0.0, 2.0 / height, -(window.top + window.bottom) / height, 0.0,
+      0.0, 0.0, 0.0, near,
+      0.0, 0.0, 1.0, 0.0,
+    ))
+    //@formatter:on
+
+  def orthographic(boxInViewSpace: Pga3dAABB): ArrayView2dFlat[Double] =
+    val min = boxInViewSpace.min
+    val max = boxInViewSpace.max
+    val size = boxInViewSpace.size
+    //@formatter:off
+    Matrix4d(Array(
+      2.0 / size.x, 0.0, 0.0, -(max.x + min.x) / size.x,
+      0.0, 2.0 / size.y, 0.0, -(max.y + min.y) / size.y,
+      0.0, 0.0, -1.0 / size.z, max.z / size.z,
+      0.0, 0.0, 0.0, 1.0,
+    ))
+    //@formatter:on

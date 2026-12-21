@@ -47,6 +47,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - pga3dgeom: `Pga3dRectangle`.
 - pga3dgeom: `Pga3dConvexVolume` for culling.
 - pga3dgeom: `Pga3dViewWindow` - the window of a perspective view.
+- pga3dgeom: `Pga3dViewMatrix4d` - the view and projection matrices of a camera.
 
 ### Changed (breaking)
 

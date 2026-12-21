@@ -13,7 +13,7 @@
 
 ### Matrices and Cameras
 - **4x4 matrices**: From a frame, applied to points, vectors and planes
-- **View windows**: The sides of a perspective view
+- **Cameras**: View, perspective and orthographic matrices
 
 ### Geometric Algorithms
 - **Digital Differential Analyzer (DDA)**: Efficient ray traversal through a grid
@@ -225,4 +225,27 @@ val eyeWindow = Pga3dViewWindow.fromAngles(left = -0.9, right = 0.7, bottom = -0
 
 // the right half of the picture
 val rightHalf = window.part(fromX = 0, toX = 1, fromY = -1, toY = 1)
+```
+
+### `Pga3dViewMatrix4d`
+The matrices of a camera in a right-handed world:
+- view space: x to the right, y up, z forward;
+- clip space, as in Direct3D, Metal and WebGPU: x and y within ±w, z from 0 to w, y up;
+- reversed depth: 1 at the near plane, 0 at infinity. The depth test is "greater", the depth buffer is
+  cleared with 0.
+```scala
+val view = Pga3dViewMatrix4d.view(eye, forward = lookDirection, up = Pga3dVector.z)
+val projection = Pga3dViewMatrix4d.perspective(window, near = 0.1)
+val viewProj = projection * view
+
+// picking: x and y within ±1
+val picked = Pga3dMatrix4d.multiply(viewProj.inverted, Pga3dPoint(x, y, depth)).toPoint
+```
+For another clip space multiply the projection from the left by a constant matrix:
+```scala
+// Vulkan: y down
+val toVulkan = Matrix4d(Array[Double](1, 0, 0, 0,  0, -1, 0, 0,  0, 0, 1, 0,  0, 0, 0, 1))
+
+// OpenGL without glClipControl: z from -w at the near plane to w at infinity, the depth test is "less"
+val toOpenGl = Matrix4d(Array[Double](1, 0, 0, 0,  0, 1, 0, 0,  0, 0, -2, 1,  0, 0, 0, 1))
 ```
