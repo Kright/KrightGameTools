@@ -3,7 +3,7 @@ package me.kright.gametools.pga3d.geom
 import me.kright.arrayview.ArrayView2d
 import me.kright.gametools.matrix.{*, given}
 import me.kright.gametools.pga3d.geom.Pga3dMatrix4d.{multiply, multiplyAffine}
-import me.kright.gametools.pga3d.{Pga3dGenerators, Pga3dMotor, Pga3dPoint, Pga3dTranslator, Pga3dVector}
+import me.kright.gametools.pga3d.{Pga3dGenerators, Pga3dMotor, Pga3dPlane, Pga3dPoint, Pga3dTranslator, Pga3dVector}
 import org.scalacheck.Gen
 import org.scalatest.funsuite.AnyFunSuiteLike
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
@@ -94,5 +94,51 @@ class Pga3dViewMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyCheck
       val p = pointInViewAlongZ(camera, x * distance, y * distance, distance)
       val back = multiply(viewProj.inverted, multiply(viewProj, p).toPoint).toPoint
       assert((back - p).norm < 1e-6 * distance, s"$back for $p at $distance from the eye")
+    }
+  }
+
+  test("viewVolume of perspective: the left, right, bottom and top sides and the near plane, with unit normals into the volume") {
+    val projection = Pga3dViewMatrix4d.perspective(Pga3dViewWindow.symmetric(fovY = Math.PI / 2, aspect = 1.0), near = 0.1)
+    val planes = Pga3dViewMatrix4d.viewVolume(projection).planes
+    val h = Math.sqrt(0.5)
+    val expected = ArraySeq(Pga3dPlane(h, 0, h, 0), Pga3dPlane(-h, 0, h, 0), Pga3dPlane(0, h, h, 0), Pga3dPlane(0, -h, h, 0), Pga3dPlane(0, 0, 1, -0.1))
+    assert(planes.size == 5)
+    for (i <- 0 until 5) {
+      assert(planes(i).equalsWithEps(expected(i), 1e-12), s"the plane $i: ${planes(i)}")
+    }
+  }
+
+  test("viewVolume of perspective * view: a point is in exactly when it is seen through the window beyond the near plane") {
+    var inside = 0
+    var outside = 0
+    val tangents = Gen.choose(-3.0, 3.0)
+    forAll(cameras, windows, nears, tangents, tangents, Gen.choose(-5.0, 50.0), MinSuccessful(1000)) { (camera, window, near, x, y, z) =>
+      val volume = Pga3dViewMatrix4d.viewVolume(Pga3dViewMatrix4d.perspective(window, near) * viewAlongZ(camera))
+      val margins = ArraySeq(x - window.left, window.right - x, y - window.bottom, window.top - y, z - near)
+      whenever(margins.forall(margin => Math.abs(margin) > 1e-6)) {
+        val expected = margins.forall(_ > 0.0)
+        assert(volume.planes.size == 5)
+        assert(volume.contains(pointInViewAlongZ(camera, x * z, y * z, z)) == expected, s"margins $margins")
+        if (expected) inside += 1 else outside += 1
+      }
+    }
+    assert(inside > 30 && outside > 30, s"$inside points inside and $outside outside: both cases are met")
+  }
+
+  test("viewVolume of orthographic from above is the box that is seen; its far side is the sixth plane") {
+    val volume = Pga3dViewMatrix4d.viewVolume(
+      Pga3dViewMatrix4d.orthographic(Pga3dAABB(Pga3dPoint(-20, -10, 5), Pga3dPoint(20, 10, 150))) *
+        Pga3dViewMatrix4d.view(Pga3dPoint(0, 100, 0), forward = -Pga3dVector.y, up = Pga3dVector.z)
+    )
+    assert(volume.contains(Pga3dPoint(0, 0, 0)) && volume.contains(Pga3dPoint(19, 94, 9)) && volume.contains(Pga3dPoint(-19, -49, -9)))
+    assert(!volume.contains(Pga3dPoint(21, 0, 0)) && !volume.contains(Pga3dPoint(-21, 0, 0)))
+    assert(!volume.contains(Pga3dPoint(0, 0, 11)) && !volume.contains(Pga3dPoint(0, 0, -11)))
+    assert(!volume.contains(Pga3dPoint(0, 96, 0)) && !volume.contains(Pga3dPoint(0, -51, 0)))
+    assert(volume.planes.size == 6 && volume.planes(5).equalsWithEps(Pga3dPlane(0, 1, 0, 50), 1e-12), s"${volume.planes(5)}")
+  }
+
+  test("viewVolume of a matrix of NaN, of infinities or of zeros has no planes") {
+    for (value <- ArraySeq(Double.NaN, Double.PositiveInfinity, Double.NegativeInfinity, 0.0)) {
+      assert(Pga3dViewMatrix4d.viewVolume(Matrix4d(Array.fill(16)(value))).planes.size == 0, s"a matrix of $value")
     }
   }

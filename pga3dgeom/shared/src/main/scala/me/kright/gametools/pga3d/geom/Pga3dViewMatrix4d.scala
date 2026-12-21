@@ -1,8 +1,10 @@
 package me.kright.gametools.pga3d.geom
 
-import me.kright.arrayview.ArrayView2dFlat
+import me.kright.arrayview.{ArrayView2d, ArrayView2dFlat}
 import me.kright.gametools.matrix.Matrix4d
-import me.kright.gametools.pga3d.{Pga3dPoint, Pga3dVector}
+import me.kright.gametools.pga3d.{Pga3dPlane, Pga3dPoint, Pga3dVector}
+
+import scala.collection.immutable.ArraySeq
 
 /**
  * The matrices of a camera in a right-handed world. The conventions:
@@ -51,3 +53,21 @@ object Pga3dViewMatrix4d:
       0.0, 0.0, 0.0, 1.0,
     ))
     //@formatter:on
+
+  /** the sides of the clip space, positive inside: left, right, bottom, top, near (z = w), far (z = 0) */
+  val clipPlanes: ArraySeq[Pga3dPlane] = ArraySeq(
+    Pga3dPlane(1.0, 0.0, 0.0, 1.0),
+    Pga3dPlane(-1.0, 0.0, 0.0, 1.0),
+    Pga3dPlane(0.0, 1.0, 0.0, 1.0),
+    Pga3dPlane(0.0, -1.0, 0.0, 1.0),
+    Pga3dPlane(0.0, 0.0, -1.0, 1.0),
+    Pga3dPlane(0.0, 0.0, 1.0, 0.0),
+  )
+
+  /**
+   * What is seen, in the space that the matrix takes to the clip space: the preimages of [[clipPlanes]], in
+   * their order. A clip plane whose preimage is at infinity is left out: the far one of [[perspective]].
+   * The matrix is in the conventions of this object, before a matrix that converts to other ones.
+   */
+  def viewVolume(toClipSpace: ArrayView2d[Double]): Pga3dConvexVolume =
+    Pga3dConvexVolume(clipPlanes.iterator.map(Pga3dMatrix4d.preimage(toClipSpace, _)).filter(_.bulkNormSquare > 0.0))

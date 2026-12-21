@@ -240,6 +240,9 @@ val viewProj = projection * view
 
 // picking: x and y within ±1
 val picked = Pga3dMatrix4d.multiply(viewProj.inverted, Pga3dPoint(x, y, depth)).toPoint
+
+// culling
+val worthDrawing = Pga3dViewMatrix4d.viewVolume(viewProj).mayIntersect(boundingSphere)
 ```
 For another clip space multiply the projection from the left by a constant matrix:
 ```scala
