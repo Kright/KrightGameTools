@@ -29,6 +29,18 @@ FastRange.cfor(0, _ < n, _ + 1) { i =>
 }
 ```
 
+### Bisection
+
+The place where a condition stops holding, among `Double`s or integers. The condition is inlined.
+
+```scala
+// maxStep hits the wall: the longest step that does not
+val step = Bisection.search(from = 0.0, to = maxStep, tolerance = 1e-6)(s => !hitsWall(s))
+
+// the index of the last element that is not greater than x, -1 if there is none
+val index = Bisection.searchIndex(from = -1, to = sorted.length)(i => sorted(i) <= x)
+```
+
 ### Precision helpers
 
 * `CanEqualWithEps[T]` — a derivable typeclass for approximate equality with an explicit tolerance:

@@ -49,6 +49,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - pga3dgeom: `Pga3dConvexVolume` for culling.
 - pga3dgeom: `Pga3dViewWindow` - the window of a perspective view.
 - pga3dgeom: `Pga3dViewMatrix4d` - the view and projection matrices of a camera that looks along -z.
+- mathutil: `Bisection` - the place where a condition stops holding, among `Double`s or integers.
 
 ### Changed (breaking)
 
