@@ -1,7 +1,7 @@
 ## Plane-based geometric algebra for 2d
 
 Contains generated code for special cases: lines, rotors, points, etc.
-For example, the point class contains only two fields and rotor has only two (cos and sin of the half-angle).
+For example, the point class contains only two fields and rotor has only two (cos and minus sin of the half-angle).
 So rotation of point by rotor is efficient as usual code in math libraries.
 
 The ideas shared by the pga2d/pga3d modules — the products (geometric, dot, meet, join, sandwich),
@@ -127,9 +127,9 @@ val logarithm = motor.log
 // Computing the exponential of a grade-2 element (results back in a motor)
 val motor2 = logarithm.exp
 
-// For a rotor the generator is a single number (the half-angle), so log/exp use plain Double
-val halfAngle = rotor.log
-val rotor3 = Pga2dRotor.exp(halfAngle)
+// For a rotor the generator is a single number (minus the half-angle from x to y), so log/exp use plain Double
+val xy = rotor.log
+val rotor3 = Pga2dRotor.exp(xy)
 
 // Interpolating between two rotors/motors: slerp() follows the exact geodesic (constant
 // angular velocity), nlerp() is a cheaper renormalized-lerp approximation of it.

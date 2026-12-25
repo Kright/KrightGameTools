@@ -62,7 +62,7 @@ object DefLogForMotor:
         code(
           s"""
              |/**
-             | * The xy coefficient of the rotation generator, i.e. the half-angle of the rotation.
+             | * The xy coefficient of the rotation generator, i.e. minus the half-angle from x to y.
              | * There is no single-blade grade-2 class in 2d, so the coefficient is returned as a
              | * plain Double; ${rotor.typeName}.exp is the inverse. Scale-invariant via atan2.
              | */

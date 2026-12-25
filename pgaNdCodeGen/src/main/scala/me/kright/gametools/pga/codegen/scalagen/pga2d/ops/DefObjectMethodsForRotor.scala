@@ -15,7 +15,7 @@ object DefObjectMethodsForRotor:
             s"""
                |val id: ${cls.typeName} = ${cls.typeName}(1.0, 0.0)
                |
-               |/** exp of the rotation generator xy (the half-angle of the rotation): the inverse of rotor.log. It is rotationXY(-2 * xy) */
+               |/** exp of the rotation generator xy, the inverse of rotor.log: rotationXY(-2 * xy) */
                |def exp(xy: Double): ${cls.name} =
                |  ${cls.name}(Math.cos(xy), Math.sin(xy))
                |
@@ -72,7 +72,7 @@ object DefObjectMethodsForRotor:
 
           code(
             s"""
-               |/** the rotation nearest to a 2x2 or 3x3 matrix with any scale or stretch; a mirroring matrix or one flattened to less than 1e-9 is rejected */
+               |/** the rotation nearest to a 2x2 or 3x3 matrix with any scale or stretch; a mirroring matrix or one whose smallest stretch is less than 1e-9 of their sum is rejected */
                |def nearestTo(m: ArrayView2d[Double]): ${cls.name} =
                |  require(m.shape0 == m.shape1 && (m.shape0 == 2 || m.shape0 == 3))
                |

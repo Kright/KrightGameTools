@@ -206,7 +206,7 @@ class RotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
         val restored = Pga3dRotor.nearestTo(thin)
         assert(Math.min((restored - q).norm, (restored + q).norm) < 1e-8)
       }
-      assertThrows[IllegalArgumentException](Pga3dRotor.nearestTo(stretched(q, stretchAxes, scale * 2.0, scale * 0.5, scale * 0.0)))
+      assertThrows[IllegalArgumentException](Pga3dRotor.nearestTo(stretched(q, stretchAxes, scale * 2.0, scale * 0.5, scale * 1e-10)))
       assertThrows[IllegalArgumentException](Pga3dRotor.nearestTo(stretched(q, stretchAxes, scale * 2.0, scale * 0.5, scale * (-1e-3))))
     }
   }

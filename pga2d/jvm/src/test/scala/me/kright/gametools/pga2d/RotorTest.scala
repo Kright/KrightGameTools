@@ -208,11 +208,9 @@ class RotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
 
   test("nearestTo tells a thin matrix from a flattened or mirroring one at any scale") {
     forAll(Pga2dGenerators.normalizedRotors, Pga2dGenerators.normalizedRotors, Gen.oneOf(1e-100, 1.0, 1e100)) { (q, stretchAxes, scale) =>
-      for (thin <- ArraySeq(stretched(q, stretchAxes, scale * 1.0, scale * 1e-8))) {
-        val restored = Pga2dRotor.nearestTo(thin)
-        assert(Math.min((restored - q).norm, (restored + q).norm) < 1e-8)
-      }
-      assertThrows[IllegalArgumentException](Pga2dRotor.nearestTo(stretched(q, stretchAxes, scale * 2.0, scale * 0.0)))
+      val restored = Pga2dRotor.nearestTo(stretched(q, stretchAxes, scale * 1.0, scale * 1e-8))
+      assert(Math.min((restored - q).norm, (restored + q).norm) < 1e-8)
+      assertThrows[IllegalArgumentException](Pga2dRotor.nearestTo(stretched(q, stretchAxes, scale * 2.0, scale * 1e-10)))
       assertThrows[IllegalArgumentException](Pga2dRotor.nearestTo(stretched(q, stretchAxes, scale * 2.0, scale * (-1e-3))))
     }
   }

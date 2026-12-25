@@ -9,7 +9,7 @@ import scala.annotation.targetName
 /**
  * Axis-aligned bounding box
  * [[https://en.wikipedia.org/wiki/Minimum_bounding_box#Axis-aligned_minimum_bounding_box]]
- * Touching is decided by rounding: use `expand` for a tolerance
+ * Touching an edge, a triangle or a plane is decided by rounding: use `expand` for a tolerance
  */
 case class Pga3dAABB(min: Pga3dPoint,
                      max: Pga3dPoint) derives CanEqual, CanEqualWithEps, FlatDoubleSerializer:

@@ -49,7 +49,7 @@ object Pga2dScalaAlgebra extends ScalaPgaAlgebra:
     description = "The pseudoscalar, the grade-3 element of 2d PGA with the single component i = wxy.")
 
   override val rotor = ScalaMultivectorSubClass("Pga2dRotor", structure.rotor,
-    description = "A rotor: rotation around the center of coordinates, applied with rotor.sandwich(obj).\nThe fields s and xy hold the cosine and sine of the half-angle. The 2d analog of Pga3dRotor;\na rotor is the exponent of a grade-2 element concentrated at the origin (the xy blade).")
+    description = "A rotor: rotation around the center of coordinates, applied with rotor.sandwich(obj).\nThe fields s and xy hold the cosine and minus sine of the half-angle from x to y. The 2d analog of Pga3dRotor;\na rotor is the exponent of a grade-2 element concentrated at the origin (the xy blade).")
   override val translator = ScalaMultivectorSubClass("Pga2dTranslator", structure.translatorVariable, structure.translatorConstants,
     description = "A translator: translation of the 2d plane, applied with translator.sandwich(obj). Moves points but not vectors.\nA translator is the exponent of a Pga2dVector (vector.exp), and translator.log returns that vector back.")
   override val projectiveTranslator = ScalaMultivectorSubClass("Pga2dProjectiveTranslator", structure.projectiveTranslator,

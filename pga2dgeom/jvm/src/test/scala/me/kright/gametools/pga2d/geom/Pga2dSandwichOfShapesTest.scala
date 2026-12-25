@@ -7,11 +7,13 @@ import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 class Pga2dSandwichOfShapesTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   private val eps = 1e-11
 
-  test("a motor moves the points of a triangle and the center of a circle") {
+  test("a motor moves the points of a shape") {
     forAll(Pga2dGenerators.normalizedMotors, Pga2dGenerators.points, Pga2dGenerators.points, Pga2dGenerators.points) { (motor, a, b, c) =>
       def moved(p: Pga2dPoint): Pga2dPoint = motor.sandwich(p).toPointUnsafe
       assert(motor.sandwich(Pga2dTriangle(a, b, c)) == Pga2dTriangle(moved(a), moved(b), moved(c)))
       assert(motor.sandwich(Pga2dCircle(a, 0.7)) == Pga2dCircle(moved(a), 0.7))
+      assert(motor.sandwich(Pga2dEdge(a, b)) == Pga2dEdge(moved(a), moved(b)))
+      assert(motor.sandwich(Pga2dCapsule(a, b, 0.7)) == Pga2dCapsule(moved(a), moved(b), 0.7))
     }
   }
 

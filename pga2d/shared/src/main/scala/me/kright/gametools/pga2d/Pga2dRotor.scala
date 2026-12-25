@@ -9,7 +9,7 @@ import me.kright.gametools.mathutil.CanEqualWithEps
 
 /**
  * A rotor: rotation around the center of coordinates, applied with rotor.sandwich(obj).
- * The fields s and xy hold the cosine and sine of the half-angle. The 2d analog of Pga3dRotor;
+ * The fields s and xy hold the cosine and minus sine of the half-angle from x to y. The 2d analog of Pga3dRotor;
  * a rotor is the exponent of a grade-2 element concentrated at the origin (the xy blade).
  *
  * Variable fields: s, xy.
@@ -122,7 +122,7 @@ final case class Pga2dRotor(s: Double = 0.0,
     )
 
   /**
-   * The xy coefficient of the rotation generator, i.e. the half-angle of the rotation.
+   * The xy coefficient of the rotation generator, i.e. minus the half-angle from x to y.
    * There is no single-blade grade-2 class in 2d, so the coefficient is returned as a
    * plain Double; Pga2dRotor.exp is the inverse. Scale-invariant via atan2.
    */
@@ -940,7 +940,7 @@ object Pga2dRotor:
 
   val id: Pga2dRotor = Pga2dRotor(1.0, 0.0)
 
-  /** exp of the rotation generator xy (the half-angle of the rotation): the inverse of rotor.log. It is rotationXY(-2 * xy) */
+  /** exp of the rotation generator xy, the inverse of rotor.log: rotationXY(-2 * xy) */
   def exp(xy: Double): Pga2dRotor =
     Pga2dRotor(Math.cos(xy), Math.sin(xy))
 
@@ -1002,7 +1002,7 @@ object Pga2dRotor:
       axisY = Pga2dVector(m(0, 1), m(1, 1)),
     )
 
-  /** the rotation nearest to a 2x2 or 3x3 matrix with any scale or stretch; a mirroring matrix or one flattened to less than 1e-9 is rejected */
+  /** the rotation nearest to a 2x2 or 3x3 matrix with any scale or stretch; a mirroring matrix or one whose smallest stretch is less than 1e-9 of their sum is rejected */
   def nearestTo(m: ArrayView2d[Double]): Pga2dRotor =
     require(m.shape0 == m.shape1 && (m.shape0 == 2 || m.shape0 == 3))
 
