@@ -43,6 +43,12 @@ class MathUtilTest extends AnyFunSuite:
     }
   }
 
+  test("isEquals: NaN is equal to nothing, equal infinities are equal") {
+    assert(!MathUtil.isEquals(Array(Double.NaN), Array(1.0), eps = 1.0))
+    assert(!MathUtil.isEquals(Array(Double.NaN), Array(Double.NaN), eps = 1.0))
+    assert(MathUtil.isEquals(Array(Double.NegativeInfinity), Array(Double.NegativeInfinity), eps = 0.0))
+  }
+
   test("pow") {
     assert(MathUtil.pow(2, 10, _ * _) == 1024)
     assert(MathUtil.pow(1, 100, _ + _) == 100)

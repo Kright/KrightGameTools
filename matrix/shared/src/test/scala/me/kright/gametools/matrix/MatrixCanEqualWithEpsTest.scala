@@ -19,3 +19,17 @@ class MatrixCanEqualWithEpsTest extends AnyFunSuiteLike:
     assert(!m.equalsWithEps(otherShape, eps = 0.1))
     assert(genericEquals(m, closeEnough, eps = 0.1))
   }
+
+  test("a matrix with NaN is equal to nothing, itself included; equal infinities are equal") {
+    val withNaN = matrixFromValues(2, 2)(1.0, 2.0, Double.NaN, 4.0)
+    val finite = matrixFromValues(2, 2)(1.0, 2.0, 3.0, 4.0)
+    val withInfinity = matrixFromValues(2, 2)(1.0, 2.0, Double.PositiveInfinity, 4.0)
+
+    for (eps <- List(0.0, 1.0, Double.PositiveInfinity)) {
+      assert(!withNaN.equalsWithEps(finite, eps))
+      assert(!finite.equalsWithEps(withNaN, eps))
+      assert(!withNaN.equalsWithEps(withNaN, eps))
+      assert(withInfinity.equalsWithEps(withInfinity, eps))
+    }
+    assert(!withInfinity.equalsWithEps(finite, 1.0))
+  }

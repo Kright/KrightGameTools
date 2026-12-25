@@ -8,7 +8,9 @@ object MathUtil:
   def isEquals(arr1: Array[Double], arr2: Array[Double], eps: Double): Boolean =
     require(arr1.length == arr2.length, s"arrays have different lengths: ${arr1.length} != ${arr2.length}")
     for (i <- FastRange(arr1.length)) {
-      if (math.abs(arr1(i) - arr2(i)) > eps) return false
+      val a = arr1(i)
+      val b = arr2(i)
+      if (!(a == b || math.abs(a - b) <= eps)) return false
     }
     true
 

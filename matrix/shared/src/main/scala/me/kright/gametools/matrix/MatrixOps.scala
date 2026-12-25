@@ -161,6 +161,8 @@ given [M <: ArrayView2d[Double]]: CanEqualWithEps[M] with
       if (!a.hasSameSize(b)) return false
       for (y <- FastRange(a.shape0);
            x <- FastRange(a.shape1)) {
-        if (Math.abs(a(y, x) - b(y, x)) > eps) return false
+        val p = a(y, x)
+        val q = b(y, x)
+        if (!(p == q || Math.abs(p - q) <= eps)) return false
       }
       true
