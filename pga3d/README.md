@@ -51,15 +51,15 @@ val point3 = vector * 2 + point1
 
 In addition, it represents velocity and force.
 
-* [**Pga3dBivector**](shared/src/main/scala/me/kright/gametools/pga3d/Pga3dBivector.scala): 6 fields (xy, xz, yz, xw, yw, zw)
+* [**Pga3dBivector**](shared/src/main/scala/me/kright/gametools/pga3d/Pga3dBivector.scala): 6 fields (wx, wy, wz, xy, xz, yz)
 * [**Pga3dBivectorBulk**](shared/src/main/scala/me/kright/gametools/pga3d/Pga3dBivectorBulk.scala) - bivector with only 3 fields (xy, xz, yz).
-* [**Pga3dBivectorWeight**](shared/src/main/scala/me/kright/gametools/pga3d/Pga3dBivectorWeight.scala) - bivector with only 3 fields (xw, yw, zw).
+* [**Pga3dBivectorWeight**](shared/src/main/scala/me/kright/gametools/pga3d/Pga3dBivectorWeight.scala) - bivector with only 3 fields (wx, wy, wz).
 
 Sometimes it's easier to work with `wedge` and `antiWedge` as for `meet` and `join` operations.
 
 ```scala
 // Creating a bivector
-val bivector = Pga3dBivector(xy, xz, yz, xw, yw, zw)
+val bivector = Pga3dBivector(wx, wy, wz, xy, xz, yz)
 
 // Getting bulk and weight components of a bivector
 val bulkComponent = bivector.bulk
