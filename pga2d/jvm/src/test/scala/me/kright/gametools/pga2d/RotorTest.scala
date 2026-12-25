@@ -216,3 +216,12 @@ class RotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
       assertThrows[IllegalArgumentException](Pga2dRotor.nearestTo(stretched(q, stretchAxes, scale * 2.0, scale * (-1e-3))))
     }
   }
+
+  test("rotationXY turns x to y") {
+    forAll(Gen.choose(-10.0, 10.0), MinSuccessful(1000)) { angle =>
+      val rotor = Pga2dRotor.rotationXY(angle)
+      assert(rotor.axisX.equalsWithEps(Pga2dVector(Math.cos(angle), Math.sin(angle)), 1e-15))
+      assert(rotor.axisY.equalsWithEps(Pga2dVector(-Math.sin(angle), Math.cos(angle)), 1e-15))
+      assert(Pga2dRotor.exp(-0.5 * angle) == rotor)
+    }
+  }

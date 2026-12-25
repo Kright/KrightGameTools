@@ -15,9 +15,13 @@ object DefObjectMethodsForRotor:
             s"""
                |val id: ${cls.typeName} = ${cls.typeName}(1.0, 0.0)
                |
-               |/** exp of the rotation generator xy (the half-angle of the rotation): the inverse of rotor.log */
+               |/** exp of the rotation generator xy (the half-angle of the rotation): the inverse of rotor.log. It is rotationXY(-2 * xy) */
                |def exp(xy: Double): ${cls.name} =
                |  ${cls.name}(Math.cos(xy), Math.sin(xy))
+               |
+               |/** turns x to y */
+               |def rotationXY(angleInRadians: Double): ${cls.name} =
+               |  ${cls.name}(Math.cos(angleInRadians * 0.5), -Math.sin(angleInRadians * 0.5))
                |
                |def rotation(from: ${lineCentral.name}, to: ${lineCentral.name}): ${cls.name} = {
                |  // not Math.sqrt(from.normSquare * to.normSquare): the product overflows/underflows

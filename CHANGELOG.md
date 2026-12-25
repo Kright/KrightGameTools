@@ -45,6 +45,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - pga3d, pga2d: `toMatrix3d`, `toMatrix4d` and `fromMatrix` of `Pga3dRotor`, `toMatrix2d`, `toMatrix3d` and `fromMatrix` of `Pga2dRotor`.
 - pga3d, pga2d: `Pga3dMotor.fromMatrix` and `Pga2dMotor.fromMatrix`.
 - pga3d, pga2d: `nearestTo` of `Pga3dRotor` and `Pga2dRotor` - the rotation of a matrix with scale.
+- pga2d: `Pga2dRotor.rotationXY` - a rotor from an angle.
 - pga3dgeom: `Pga3dMatrix4d` - 4x4 matrices applied to points, vectors and planes.
 - matrix: `Matrix4d.require4x4` is public.
 - pga3dgeom, pga2dgeom: `Pga3dOBB` and `Pga2dOBB` - oriented bounding boxes.

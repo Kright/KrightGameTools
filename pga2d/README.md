@@ -66,7 +66,7 @@ val lineThroughPoints_ = point1 v point2
 
 ### Movement
 
-* [**Pga2dRotor**](shared/src/main/scala/me/kright/gametools/pga2d/Pga2dRotor.scala): represents rotation, 2 fields (scalar, xy) - cos and sin of the half-angle. The 2d analog of Pga3dRotor, it is the exponent of a rotation around the center.
+* [**Pga2dRotor**](shared/src/main/scala/me/kright/gametools/pga2d/Pga2dRotor.scala): represents rotation, 2 fields (scalar, xy) - cos and minus sin of the half-angle from x to y. The 2d analog of Pga3dRotor, it is the exponent of a rotation around the center.
   `Pga2dRotor.id` is the identity rotation, `Pga2dRotor.zero` is the zero element (e.g. for derivatives)
 * [**Pga2dTranslator**](shared/src/main/scala/me/kright/gametools/pga2d/Pga2dTranslator.scala): represents linear movement, 2 fields (wx, wy). It is the exponent of Pga2dVector
 * [**Pga2dMotor**](shared/src/main/scala/me/kright/gametools/pga2d/Pga2dMotor.scala): combination of rotation and linear movement, 4 fields (scalar, wx, wy, xy) - the even subalgebra. Exponent of Pga2dProjectivePoint
@@ -86,6 +86,9 @@ To move everything with these classes, you need to call `motor.sandwich(obj)`
 val from = Pga2dVector(1, 2)
 val to = Pga2dVector(3, 4)
 val rotor = Pga2dRotor.rotation(from, to)
+
+// From an angle: turns x to y
+val quarterTurn = Pga2dRotor.rotationXY(Math.PI / 2)
 
 // Restoring a rotor from a rotated orthonormal basis (columns of a 2x2 rotation matrix)
 val rotor2 = Pga2dRotor.fromAxes(axisX, axisY)
