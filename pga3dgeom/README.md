@@ -242,7 +242,7 @@ val rightHalf = window.part(fromX = 0, toX = 1, fromY = -1, toY = 1)
 
 ### `Pga3dViewMatrix4d`
 The matrices of a camera in a right-handed world:
-- view space: x to the right, y up, z forward;
+- view space, as in OpenGL, Blender, glTF and OpenXR: x to the right, y up, forward along -z;
 - clip space, as in Direct3D, Metal and WebGPU: x and y within ±w, z from 0 to w, y up;
 - reversed depth: 1 at the near plane, 0 at infinity. The depth test is "greater", the depth buffer is
   cleared with 0.

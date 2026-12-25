@@ -48,7 +48,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - pga3dgeom: `Pga3dRectangle`.
 - pga3dgeom: `Pga3dConvexVolume` for culling.
 - pga3dgeom: `Pga3dViewWindow` - the window of a perspective view.
-- pga3dgeom: `Pga3dViewMatrix4d` - the view and projection matrices of a camera.
+- pga3dgeom: `Pga3dViewMatrix4d` - the view and projection matrices of a camera that looks along -z.
 
 ### Changed (breaking)
 
@@ -103,7 +103,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `OdeSolverUtil` of physics1d.
 - `Pga3dPhysicsSolver`: every Runge-Kutta solver is an `OdeSolver` of physics1d.
 - matrix: `Matrix4d.projectionCamera` and `projectionCameraZ10`, use `Pga3dViewMatrix4d.perspective` of
-  pga3dgeom. Its depth is reversed: 1 at the near plane, 0 at infinity.
+  pga3dgeom. It looks along -z, and its depth is reversed: 1 at the near plane, 0 at infinity.
 
 ### Changed
 

@@ -5,8 +5,8 @@ import me.kright.gametools.mathutil.{CanEqualWithEps, MathUtil}
 import me.kright.gametools.pga3d.Pga3dPoint
 
 /**
- * The rectangle that a perspective view cuts out of the plane z = 1 of its view space (the eye at the origin,
- * x to the right, y up, z forward): the coordinates of its sides there, which are the tangents of the angles
+ * The rectangle that a perspective view cuts out of the plane z = -1 of its view space (the eye at the origin,
+ * x to the right, y up, forward along -z): the coordinates of its sides there, which are the tangents of the angles
  * from the view's axis to the sides.
  */
 case class Pga3dViewWindow(left: Double,
