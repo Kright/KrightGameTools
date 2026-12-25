@@ -1849,43 +1849,46 @@ object Pga3dRotor:
     val tr = m00 + m11 + m22
     val max = Math.max(tr, Math.max(m00, Math.max(m11, m22)))
 
-    if (tr == max) {
-      val s = Math.sqrt(1.0 + tr)
-      val invS = 0.5 / s
-      Pga3dRotor(
-        s = 0.5 * s,
-        xy = (m01 - m10) * invS,
-        xz = (m02 - m20) * invS,
-        yz = (m12 - m21) * invS
-      )
-    } else if (m00 == max) {
-      val yz = Math.sqrt(1.0 + m00 - m11 - m22)
-      val invYZ = 0.5 / yz
-      Pga3dRotor(
-        s = (m12 - m21) * invYZ,
-        xy = (m20 + m02) * invYZ,
-        xz = -(m10 + m01) * invYZ,
-        yz = 0.5 * yz
-      )
-    } else if (m11 == max) {
-      val xz = Math.sqrt(1.0 - m00 + m11 - m22)
-      val invXZ = 0.5 / xz
-      Pga3dRotor(
-        s = (m02 - m20) * invXZ,
-        xy = -(m12 + m21) * invXZ,
-        xz = 0.5 * xz,
-        yz = -(m10 + m01) * invXZ
-      )
-    } else {
-      val xy = Math.sqrt(1.0 - m00 - m11 + m22)
-      val invXY = 0.5 / xy
-      Pga3dRotor(
-        s = (m01 - m10) * invXY,
-        xy = 0.5 * xy,
-        xz = -(m12 + m21) * invXY,
-        yz = (m20 + m02) * invXY
-      )
-    }
+    val rotor =
+      if (tr == max) {
+        val s = Math.sqrt(1.0 + tr)
+        val invS = 0.5 / s
+        Pga3dRotor(
+          s = 0.5 * s,
+          xy = (m01 - m10) * invS,
+          xz = (m02 - m20) * invS,
+          yz = (m12 - m21) * invS
+        )
+      } else if (m00 == max) {
+        val yz = Math.sqrt(1.0 + m00 - m11 - m22)
+        val invYZ = 0.5 / yz
+        Pga3dRotor(
+          s = (m12 - m21) * invYZ,
+          xy = (m20 + m02) * invYZ,
+          xz = -(m10 + m01) * invYZ,
+          yz = 0.5 * yz
+        )
+      } else if (m11 == max) {
+        val xz = Math.sqrt(1.0 - m00 + m11 - m22)
+        val invXZ = 0.5 / xz
+        Pga3dRotor(
+          s = (m02 - m20) * invXZ,
+          xy = -(m12 + m21) * invXZ,
+          xz = 0.5 * xz,
+          yz = -(m10 + m01) * invXZ
+        )
+      } else {
+        val xy = Math.sqrt(1.0 - m00 - m11 + m22)
+        val invXY = 0.5 / xy
+        Pga3dRotor(
+          s = (m01 - m10) * invXY,
+          xy = 0.5 * xy,
+          xz = -(m12 + m21) * invXY,
+          yz = (m20 + m02) * invXY
+        )
+      }
+
+    rotor.normalizedByNorm
   }
 
   /** the matrix must have no scale and no mirroring, this is not checked */
@@ -1896,4 +1899,4 @@ object Pga3dRotor:
       axisX = Pga3dVector(m(0, 0), m(1, 0), m(2, 0)),
       axisY = Pga3dVector(m(0, 1), m(1, 1), m(2, 1)),
       axisZ = Pga3dVector(m(0, 2), m(1, 2), m(2, 2)),
-    ).normalizedByNorm
+    )

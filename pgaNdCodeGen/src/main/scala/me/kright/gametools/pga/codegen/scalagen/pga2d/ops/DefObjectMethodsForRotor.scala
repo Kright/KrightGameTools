@@ -64,7 +64,7 @@ object DefObjectMethodsForRotor:
                |  else ${cls.name}(sinT, 1.0 - cosT).normalizedByNorm
                |}""".stripMargin)
 
-          DefToMatrix.generateFromMatrix(code, fromAxesNormalizes = true)(using Pga2dScalaAlgebra)
+          DefToMatrix.generateFromMatrix(code)(using Pga2dScalaAlgebra)
         }
       }
     }

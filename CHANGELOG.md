@@ -110,6 +110,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- pga3d: the rotor of `Pga3dRotor.fromAxes` is normalized, as in 2d.
 - benchmark: `PhysicsSolverBenchmark` measures the universal solvers over an
   `IntegrableUniformArray` of bodies with a reused `OdeSolverCache`.
 - Solvers.md states where `Pga3dOdeSolverRKMK4` is more accurate than RK4, with measurements

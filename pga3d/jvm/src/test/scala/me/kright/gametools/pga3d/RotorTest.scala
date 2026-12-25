@@ -134,6 +134,14 @@ class RotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
     assert((restored - q).norm < 1e-12 || (restored + q).norm < 1e-12)
   }
 
+  test("fromAxes of imprecise axes is normalized") {
+    val errors = Gen.zip(Pga3dGenerators.vectors, Pga3dGenerators.vectors, Pga3dGenerators.vectors)
+    forAll(Pga3dGenerators.normalizedRotors, errors, MinSuccessful(1000)) { case (q, (errorX, errorY, errorZ)) =>
+      val restored = Pga3dRotor.fromAxes(q.axisX + errorX * 1e-6, q.axisY + errorY * 1e-6, q.axisZ + errorZ * 1e-6)
+      assert(Math.abs(restored.norm - 1.0) < 1e-15)
+    }
+  }
+
   test("toMatrix3d and toMatrix4d are the matrices of the sandwich") {
     forAll(Pga3dGenerators.rotors, Pga3dGenerators.vectors, Pga3dGenerators.projectivePoints) { (q, v, p) =>
       val moved = q.sandwich(v)

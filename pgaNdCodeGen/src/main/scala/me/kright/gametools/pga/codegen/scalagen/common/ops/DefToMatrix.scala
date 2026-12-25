@@ -26,7 +26,7 @@ object DefToMatrix:
     generateMethod(code, rotation, entriesSeparator = ", ", prelude = axes)
     generateMethod(code, rotation.map(_ :+ "0.0") :+ (fields.map(_ => "0.0") :+ "normSquare"), entriesSeparator = ", ", prelude = axes)
 
-  def generateFromMatrix(code: ScalaCodeBuilder, fromAxesNormalizes: Boolean)(using algebra: ScalaPgaAlgebra): Unit =
+  def generateFromMatrix(code: ScalaCodeBuilder)(using algebra: ScalaPgaAlgebra): Unit =
     val rotor = algebra.rotor.name
     val axes = algebra.vector.variableFields.map(_.name)
     val size = axes.size
@@ -41,7 +41,7 @@ object DefToMatrix:
           code(s"axis${axis.toUpperCase} = ${algebra.vector.name}(${axes.indices.map(row => s"m($row, $column)").mkString(", ")}),")
         }
       }
-      code(if (fromAxesNormalizes) ")" else ").normalizedByNorm")
+      code(")")
     }
 
   /** the matrix of `motor.sandwich(projectivePoint)` */
