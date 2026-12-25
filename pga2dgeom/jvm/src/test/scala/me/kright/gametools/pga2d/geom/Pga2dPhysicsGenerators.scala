@@ -1,6 +1,6 @@
 package me.kright.gametools.pga2d.geom
 
-import me.kright.gametools.pga2d.{Pga2dPoint, Pga2dVector}
+import me.kright.gametools.pga2d.{Pga2dGenerators, Pga2dPoint, Pga2dTranslator, Pga2dVector}
 import org.scalacheck.Gen
 
 object Pga2dPhysicsGenerators:
@@ -18,6 +18,13 @@ object Pga2dPhysicsGenerators:
       a <- pointIn(aabb)
       b <- pointIn(aabb)
     } yield Pga2dAABB(a).union(b)
+
+  def obbWithCenterIn(aabb: Pga2dAABB): Gen[Pga2dOBB] =
+    for {
+      center <- pointIn(aabb)
+      rotor <- Pga2dGenerators.normalizedRotors
+      halfSize <- vectorIn(Pga2dAABB(Pga2dPoint(0, 0), Pga2dPoint(3, 3)))
+    } yield Pga2dOBB(Pga2dTranslator.addVector(center.toVectorUnsafe).geometric(rotor), halfSize)
 
   def edgeIn(aabb: Pga2dAABB): Gen[Pga2dEdge] =
     for {

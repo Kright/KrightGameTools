@@ -119,6 +119,12 @@ case class Pga2dAABB(min: Pga2dPoint,
     (min.x - expand <= a.min.x && max.x + expand >= a.max.x) &&
       (min.y - expand <= a.min.y && max.y + expand >= a.max.y)
 
+  def contains(box: Pga2dOBB): Boolean =
+    contains(Pga2dAABB(box))
+
+  def contains(box: Pga2dOBB, expand: Double): Boolean =
+    contains(Pga2dAABB(box), expand)
+
 
   private def intersects1d(min1: Double, max1: Double, min2: Double, max2: Double): Boolean =
     !(min1 > max2 || min2 > max1)
@@ -131,6 +137,12 @@ case class Pga2dAABB(min: Pga2dPoint,
   def intersects(a: Pga2dAABB, expand: Double): Boolean =
     intersects1d(min.x - expand, max.x + expand, a.min.x, a.max.x) &&
       intersects1d(min.y - expand, max.y + expand, a.min.y, a.max.y)
+
+  def intersects(box: Pga2dOBB): Boolean =
+    box.intersects(this)
+
+  def intersects(box: Pga2dOBB, expand: Double): Boolean =
+    this.expand(expand).intersects(box)
 
   def intersects(edge: Pga2dEdge): Boolean =
     intersection(edge) ne null
@@ -183,6 +195,18 @@ object Pga2dAABB:
       center - Pga2dVector(r, r),
       center + Pga2dVector(r, r),
     )
+  }
+
+  def apply(box: Pga2dOBB): Pga2dAABB = {
+    val ox = box.motor.axisX
+    val oy = box.motor.axisY
+    val h = box.halfSize
+    val center = box.center
+    val extents = Pga2dVector(
+      x = Math.abs(ox.x) * h.x + Math.abs(oy.x) * h.y,
+      y = Math.abs(ox.y) * h.x + Math.abs(oy.y) * h.y,
+    )
+    Pga2dAABB(center - extents, center + extents)
   }
 
   @targetName("unionPoints")

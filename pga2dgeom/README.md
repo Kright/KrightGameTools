@@ -8,6 +8,7 @@ and triangles gain 2d-only features: an interior (exact `contains` without eps) 
 
 ### Geometric Primitives
 - **Axis-Aligned Bounding Box (AABB)**: Fast collision detection and spatial partitioning
+- **Oriented Bounding Box (OBB)**: The same with any orientation
 - **Triangles**: 2D triangle representation with various geometric operations
 - **Edges**: Line segments in 2D space with intersection testing
 - **Circles and Capsules**: The 2d siblings of the 3d sphere and capsule (a capsule is a stadium shape)
@@ -46,6 +47,18 @@ val expanded = aabb.expand(amount)
 // Area and perimeter (instead of volume and surfaceArea in 3d)
 val area = aabb.area
 val perimeter = aabb.perimeter
+```
+
+### `Pga2dOBB`
+An oriented bounding box: a normalized motor and the half size. Mirrors `Pga3dOBB`.
+```scala
+val bodyBox = Pga2dOBB(bodyMotor, halfSize)
+
+// from an AABB; a motor turns it
+val turned = motor.sandwich(Pga2dOBB(aabb))
+
+val intersects = bodyBox.intersects(turned)
+val t = ray.intersectionT(bodyBox)
 ```
 
 ### `Pga2dTriangle`
