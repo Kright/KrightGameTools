@@ -34,13 +34,13 @@ class Pga3dViewWindowTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("the part from -1 to 1 both ways is the window itself, to the bit") {
-    forAll(windows) { window =>
+    forAll(windows, MinSuccessful(1000)) { window =>
       assert(window.part(fromX = -1.0, toX = 1.0, fromY = -1.0, toY = 1.0) == window)
     }
   }
 
   test("part: the left and the right halves of a picture, and its lower and upper halves, meet in its middle and reach its sides") {
-    forAll(windows) { window =>
+    forAll(windows, MinSuccessful(1000)) { window =>
       val leftHalf = window.part(fromX = -1.0, toX = 0.0, fromY = -1.0, toY = 1.0)
       val rightHalf = window.part(fromX = 0.0, toX = 1.0, fromY = -1.0, toY = 1.0)
       assert(leftHalf.left == window.left && leftHalf.right == rightHalf.left && rightHalf.right == window.right)
@@ -53,7 +53,7 @@ class Pga3dViewWindowTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
 
   test("a part of a part is one part of the window: the coordinates of the inner part taken inside the outer one") {
     val places = Gen.choose(-2.0, 2.0)
-    forAll(windows, places, places, places, places) { (window, outerFrom, outerTo, innerFrom, innerTo) =>
+    forAll(windows, places, places, places, places, MinSuccessful(1000)) { (window, outerFrom, outerTo, innerFrom, innerTo) =>
       def inOuter(at: Double): Double = MathUtil.interpolate(outerFrom, outerTo, (at + 1.0) / 2)
 
       val partOfPart = window.part(outerFrom, outerTo, outerFrom, outerTo).part(innerFrom, innerTo, innerFrom, innerTo)
@@ -63,7 +63,7 @@ class Pga3dViewWindowTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("through a rectangle from a point on its axis is the symmetric window of the rectangle's angle and aspect") {
-    forAll(rectangles, distances) { (r, distance) =>
+    forAll(rectangles, distances, MinSuccessful(1000)) { (r, distance) =>
       val throughRectangle = Pga3dViewWindow.through(r, r.center + r.normalizedNormal * distance)
       val symmetric = Pga3dViewWindow.symmetric(fovY = 2 * Math.atan(r.halfUp.norm / distance), aspect = r.halfRight.norm / r.halfUp.norm)
       assert(throughRectangle.equalsWithEps(symmetric, eps), s"$throughRectangle != $symmetric")
@@ -71,7 +71,7 @@ class Pga3dViewWindowTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("through: the corners of the rectangle are seen at the corners of the window, for an eye anywhere above the rectangle") {
-    forAll(rectangles, placesOnRectangle, placesOnRectangle, distances) { (r, x, y, distance) =>
+    forAll(rectangles, placesOnRectangle, placesOnRectangle, distances, MinSuccessful(1000)) { (r, x, y, distance) =>
       val eye = r.pointAt(x, y) + r.normalizedNormal * distance
       val window = Pga3dViewWindow.through(r, eye)
       val right = r.halfRight.normalizedByNorm
@@ -85,7 +85,7 @@ class Pga3dViewWindowTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("through is the same for a rectangle and an eye moved together by a motor") {
-    forAll(rectangles, placesOnRectangle, placesOnRectangle, distances, Pga3dGenerators.normalizedMotors) { (r, x, y, distance, motor) =>
+    forAll(rectangles, placesOnRectangle, placesOnRectangle, distances, Pga3dGenerators.normalizedMotors, MinSuccessful(1000)) { (r, x, y, distance, motor) =>
       val eye = r.pointAt(x, y) + r.normalizedNormal * distance
       val moved = Pga3dViewWindow.through(motor.sandwich(r), motor.sandwich(eye).toPointUnsafe)
       assert(moved.equalsWithEps(Pga3dViewWindow.through(r, eye), eps))

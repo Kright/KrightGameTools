@@ -8,7 +8,7 @@ class Pga3dSandwichOfShapesTest extends AnyFunSuiteLike with ScalaCheckPropertyC
   private val eps = 1e-11
 
   test("a motor moves the points of a shape") {
-    forAll(Pga3dGenerators.normalizedMotors, Pga3dGenerators.points, Pga3dGenerators.points, Pga3dGenerators.points) { (motor, a, b, c) =>
+    forAll(Pga3dGenerators.normalizedMotors, Pga3dGenerators.points, Pga3dGenerators.points, Pga3dGenerators.points, MinSuccessful(1000)) { (motor, a, b, c) =>
       def moved(p: Pga3dPoint): Pga3dPoint = motor.sandwich(p).toPointUnsafe
       assert(motor.sandwich(Pga3dTriangle(a, b, c)) == Pga3dTriangle(moved(a), moved(b), moved(c)))
       assert(motor.sandwich(Pga3dSphere(a, 0.7)) == Pga3dSphere(moved(a), 0.7))
@@ -19,7 +19,7 @@ class Pga3dSandwichOfShapesTest extends AnyFunSuiteLike with ScalaCheckPropertyC
   }
 
   test("a transform, a translator and a rotor act on every shape as their motors") {
-    forAll(Pga3dGenerators.normalizedMotors, Pga3dGenerators.points, Pga3dGenerators.points, Pga3dGenerators.points, Pga3dGenerators.normalizedMotors) { (motor, a, b, c, boxMotor) =>
+    forAll(Pga3dGenerators.normalizedMotors, Pga3dGenerators.points, Pga3dGenerators.points, Pga3dGenerators.points, Pga3dGenerators.normalizedMotors, MinSuccessful(1000)) { (motor, a, b, c, boxMotor) =>
       val transform = Pga3dTransform(motor)
       val translator = motor.toTranslatorAndRotor._1
       val rotor = motor.toRotorUnsafe

@@ -29,7 +29,7 @@ class Pga3dOBBTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
     a.edges.exists(b.intersects(_)) || b.edges.exists(a.intersects(_))
 
   test("a box of an aabb has the same measures, vertices and edges") {
-    forAll(aabbs) { aabb =>
+    forAll(aabbs, MinSuccessful(1000)) { aabb =>
       val box = Pga3dOBB(aabb)
       assert(box.center.equalsWithEps(aabb.center, eps))
       assert(box.size.equalsWithEps(aabb.size, eps))
@@ -42,13 +42,13 @@ class Pga3dOBBTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("toAABB is the aabb of the vertices") {
-    forAll(boxes) { box =>
+    forAll(boxes, MinSuccessful(1000)) { box =>
       assert(box.toAABB.equalsWithEps(Pga3dAABB(ArraySeq.unsafeWrapArray(box.vertices)), eps))
     }
   }
 
   test("sandwich moves the vertices; a rotor and a translator act as their motors") {
-    forAll(boxes, motors) { (box, motor) =>
+    forAll(boxes, motors, MinSuccessful(1000)) { (box, motor) =>
       val expected = box.vertices.map(motor.sandwich(_).toPointUnsafe)
       assert(motor.sandwich(box).vertices.zip(expected).forall((v, e) => v.equalsWithEps(e, eps)))
 

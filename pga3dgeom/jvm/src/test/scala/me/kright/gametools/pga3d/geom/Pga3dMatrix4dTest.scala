@@ -12,7 +12,7 @@ class Pga3dMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   private val eps = 1e-12
 
   test("fromFrame takes the center to the origin of the frame and the unit vectors to its axes") {
-    forAll(Pga3dGenerators.points, Pga3dGenerators.vectors, Pga3dGenerators.vectors, Pga3dGenerators.vectors) { (origin, ox, oy, oz) =>
+    forAll(Pga3dGenerators.points, Pga3dGenerators.vectors, Pga3dGenerators.vectors, Pga3dGenerators.vectors, MinSuccessful(1000)) { (origin, ox, oy, oz) =>
       val frame = Pga3dMatrix4d.fromFrame(origin, ox, oy, oz)
       assert(Pga3dMatrix4d.multiplyAffine(frame, Pga3dPoint.center) == origin)
       assert(Pga3dMatrix4d.multiplyAffine(frame, Pga3dVector.x) == ox)
@@ -22,7 +22,7 @@ class Pga3dMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("multiplyAffine by the matrix of a transform is its sandwich of a point and of a vector") {
-    forAll(Pga3dGenerators.normalizedMotors, Pga3dGenerators.points, Pga3dGenerators.vectors) { (motor, p, v) =>
+    forAll(Pga3dGenerators.normalizedMotors, Pga3dGenerators.points, Pga3dGenerators.vectors, MinSuccessful(1000)) { (motor, p, v) =>
       val transform = Pga3dTransform.fromNormalized(motor)
       val m = transform.toMatrix4d
       assert(Pga3dMatrix4d.multiplyAffine(m, p).equalsWithEps(transform.sandwich(p), eps))
@@ -31,7 +31,7 @@ class Pga3dMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("multiplyAffine of a vector is the difference of multiplyAffine of two points") {
-    forAll(Pga3dGenerators.points, Pga3dGenerators.vectors, Pga3dGenerators.vectors, Pga3dGenerators.vectors, Pga3dGenerators.points, Pga3dGenerators.vectors) {
+    forAll(Pga3dGenerators.points, Pga3dGenerators.vectors, Pga3dGenerators.vectors, Pga3dGenerators.vectors, Pga3dGenerators.points, Pga3dGenerators.vectors, MinSuccessful(1000)) {
       (origin, ox, oy, oz, p, v) =>
         val m = Pga3dMatrix4d.fromFrame(origin, ox, oy, oz)
         val difference = Pga3dMatrix4d.multiplyAffine(m, p + v) - Pga3dMatrix4d.multiplyAffine(m, p)
@@ -40,7 +40,7 @@ class Pga3dMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("multiply is the product of the matrix and the column (x, y, z, 1)") {
-    forAll(Pga3dGenerators.matrices(4, 4), Pga3dGenerators.points) { (m, p) =>
+    forAll(Pga3dGenerators.matrices(4, 4), Pga3dGenerators.points, MinSuccessful(1000)) { (m, p) =>
       val column = m * matrixFromValues(4, 1)(p.x, p.y, p.z, 1.0)
       val expected = Pga3dProjectivePoint(
         x = column(0, 0),
@@ -53,7 +53,7 @@ class Pga3dMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("p v preimage(m, plane) is multiply(m, p) v plane") {
-    forAll(Pga3dGenerators.matrices(4, 4), Pga3dGenerators.planes, Pga3dGenerators.points) { (m, plane, p) =>
+    forAll(Pga3dGenerators.matrices(4, 4), Pga3dGenerators.planes, Pga3dGenerators.points, MinSuccessful(1000)) { (m, plane, p) =>
       val ofImage = Pga3dMatrix4d.multiply(m, p) v plane
       val ofPreimage = p v Pga3dMatrix4d.preimage(m, plane)
       assert(Math.abs(ofImage - ofPreimage) < eps, s"$ofImage != $ofPreimage")
@@ -61,7 +61,7 @@ class Pga3dMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("preimage under the matrix of a transform is the reverse sandwich of the plane") {
-    forAll(Pga3dGenerators.normalizedMotors, Pga3dGenerators.planes) { (motor, plane) =>
+    forAll(Pga3dGenerators.normalizedMotors, Pga3dGenerators.planes, MinSuccessful(1000)) { (motor, plane) =>
       val transform = Pga3dTransform.fromNormalized(motor)
       assert(Pga3dMatrix4d.preimage(transform.toMatrix4d, plane).equalsWithEps(transform.reverseSandwich(plane), eps))
     }

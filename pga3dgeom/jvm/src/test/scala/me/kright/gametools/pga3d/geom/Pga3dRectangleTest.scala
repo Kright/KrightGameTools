@@ -25,7 +25,7 @@ class Pga3dRectangleTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("the vertices go counterclockwise around the normal") {
-    forAll(rectangles) { r =>
+    forAll(rectangles, MinSuccessful(1000)) { r =>
       val v = r.vertices
       for (i <- 0 until 4) {
         val turn = Pga3dVector.crossRightHanded(v((i + 1) % 4) - v(i), v((i + 2) % 4) - v((i + 1) % 4))
@@ -35,20 +35,20 @@ class Pga3dRectangleTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("a point at a height above the rectangle, along its normal, is at that height from normalizedPlane") {
-    forAll(rectangles, coordinates, coordinates, Gen.choose(-5.0, 5.0)) { (r, x, y, height) =>
+    forAll(rectangles, coordinates, coordinates, Gen.choose(-5.0, 5.0), MinSuccessful(1000)) { (r, x, y, height) =>
       val p = r.pointAt(x, y) + r.normalizedNormal * height
       assert(Math.abs((p v r.normalizedPlane) - height) < 1e-9)
     }
   }
 
   test("toAABB is the box of the vertices") {
-    forAll(rectangles) { r =>
+    forAll(rectangles, MinSuccessful(1000)) { r =>
       assert(r.toAABB.equalsWithEps(Pga3dAABB(ArraySeq.unsafeWrapArray(r.vertices)), eps), s"$r")
     }
   }
 
   test("sandwich moves every point of the rectangle as the motor does; a rotor and a translator act as their motors") {
-    forAll(rectangles, Pga3dGenerators.normalizedMotors, coordinates, coordinates) { (r, motor, x, y) =>
+    forAll(rectangles, Pga3dGenerators.normalizedMotors, coordinates, coordinates, MinSuccessful(1000)) { (r, motor, x, y) =>
       assert(motor.sandwich(r).pointAt(x, y).equalsWithEps(motor.sandwich(r.pointAt(x, y)).toPointUnsafe, 1e-9))
 
       val (rotor, translator) = motor.toRotorAndTranslator

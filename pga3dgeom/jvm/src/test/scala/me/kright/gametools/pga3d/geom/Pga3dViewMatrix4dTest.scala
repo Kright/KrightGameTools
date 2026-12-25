@@ -44,7 +44,7 @@ class Pga3dViewMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyCheck
   }
 
   test("view from the origin of a motor along its -z with its y up is the inverse of the motor's matrix") {
-    forAll(cameras) { camera =>
+    forAll(cameras, MinSuccessful(1000)) { camera =>
       val cameraInView = viewOf(camera) * camera.toMatrix4d
       assert(cameraInView.equalsWithEps(identityMatrix(4), eps), cameraInView.show)
     }
@@ -52,7 +52,7 @@ class Pga3dViewMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyCheck
 
   test("view does not depend on the lengths of forward and up, nor on up leaning along forward") {
     val lengths = Gen.choose(0.01, 100.0)
-    forAll(cameras, lengths, lengths, Gen.choose(-2.0, 2.0)) { (camera, forwardLength, upLength, lean) =>
+    forAll(cameras, lengths, lengths, Gen.choose(-2.0, 2.0), MinSuccessful(1000)) { (camera, forwardLength, upLength, lean) =>
       val forward = -camera.axisZ * forwardLength
       val view = Pga3dViewMatrix4d.view(camera.origin, forward = forward, up = camera.axisY * upLength + forward * lean)
       assert(view.equalsWithEps(viewOf(camera), eps), view.show)
@@ -60,14 +60,14 @@ class Pga3dViewMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyCheck
   }
 
   test("perspective: w is the distance along the view's axis and the depth is near / w") {
-    forAll(windows, nears, Gen.choose(-2.0, 2.0), Gen.choose(-2.0, 2.0), Gen.choose(-1000.0, 100.0)) { (window, near, x, y, z) =>
+    forAll(windows, nears, Gen.choose(-2.0, 2.0), Gen.choose(-2.0, 2.0), Gen.choose(-1000.0, 100.0), MinSuccessful(1000)) { (window, near, x, y, z) =>
       val clip = multiply(Pga3dViewMatrix4d.perspective(window, near), Pga3dPoint(x, y, z))
       assert(clip.w == -z && clip.z == near)
     }
   }
 
   test("perspective: the sides of the window are at -1 and 1 of the picture at any distance") {
-    forAll(windows, Gen.choose(0.1, 1000.0)) { (window, distance) =>
+    forAll(windows, Gen.choose(0.1, 1000.0), MinSuccessful(1000)) { (window, distance) =>
       val projection = Pga3dViewMatrix4d.perspective(window, near = 0.1)
       val leftBottom = multiply(projection, Pga3dPoint(window.left * distance, window.bottom * distance, -distance)).toPoint
       val rightTop = multiply(projection, Pga3dPoint(window.right * distance, window.top * distance, -distance)).toPoint
@@ -84,7 +84,7 @@ class Pga3dViewMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyCheck
   }
 
   test("orthographic: the min corner of the box goes to (-1, -1) with the depth 0, the max corner to (1, 1) with the depth 1, w is 1") {
-    forAll(boxesInView) { box =>
+    forAll(boxesInView, MinSuccessful(1000)) { box =>
       val projection = Pga3dViewMatrix4d.orthographic(box)
       val atMin = multiply(projection, box.min)
       val atMax = multiply(projection, box.max)
@@ -95,7 +95,7 @@ class Pga3dViewMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyCheck
   }
 
   test("the projections do not mirror: their determinants are positive") {
-    forAll(windows, nears, boxesInView) { (window, near, box) =>
+    forAll(windows, nears, boxesInView, MinSuccessful(1000)) { (window, near, box) =>
       assert(Pga3dViewMatrix4d.perspective(window, near).determinant > 0.0)
       assert(Pga3dViewMatrix4d.orthographic(box).determinant > 0.0)
     }
@@ -103,7 +103,7 @@ class Pga3dViewMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyCheck
 
   test("the inverse of projection * view takes the place in the picture and the depth of a point back to the point, for an eye 1e5 from the origin") {
     val farCameras = Pga3dGenerators.normalizedRotors.map(rotor => Pga3dTranslator.addVector(Pga3dVector(1e5, 0, 0)).geometric(rotor))
-    forAll(farCameras, windows, Gen.choose(0.05, 500.0), Gen.choose(-0.3, 0.3), Gen.choose(-0.3, 0.3)) { (camera, window, distance, x, y) =>
+    forAll(farCameras, windows, Gen.choose(0.05, 500.0), Gen.choose(-0.3, 0.3), Gen.choose(-0.3, 0.3), MinSuccessful(1000)) { (camera, window, distance, x, y) =>
       val viewProj = Pga3dViewMatrix4d.perspective(window, near = 0.05) * viewOf(camera)
       val p = pointSeenBy(camera, x * distance, y * distance, distance)
       val back = multiply(viewProj.inverted, multiply(viewProj, p).toPoint).toPoint
@@ -158,7 +158,7 @@ class Pga3dViewMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyCheck
   }
 
   test("viewThrough: the eye is the origin, the rectangle's right and up are along +x and +y, its plane is ahead at the eye's distance from it") {
-    forAll(rectanglesAndEyes) { case (r, eye) =>
+    forAll(rectanglesAndEyes, MinSuccessful(1000)) { case (r, eye) =>
       val view = Pga3dViewMatrix4d.viewThrough(r, eye)
       assert(multiplyAffine(view, eye).equalsWithEps(Pga3dPoint(0, 0, 0), eps))
       assert(multiplyAffine(view, r.halfRight).equalsWithEps(Pga3dVector(r.halfRight.norm, 0, 0), eps))
@@ -168,7 +168,7 @@ class Pga3dViewMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyCheck
   }
 
   test("viewThrough with the window through the same rectangle and eye: a point is drawn where the line from the eye to it crosses the rectangle") {
-    forAll(rectanglesAndEyes, placesOnRectangle, placesOnRectangle, Gen.choose(0.1, 30.0)) { case ((r, eye), x, y, partOfWay) =>
+    forAll(rectanglesAndEyes, placesOnRectangle, placesOnRectangle, Gen.choose(0.1, 30.0), MinSuccessful(1000)) { case ((r, eye), x, y, partOfWay) =>
       val viewProj = Pga3dViewMatrix4d.perspective(Pga3dViewWindow.through(r, eye), near = 0.05) * Pga3dViewMatrix4d.viewThrough(r, eye)
       val clip = multiply(viewProj, eye + (r.pointAt(x, y) - eye) * partOfWay)
       assert(Math.abs(clip.x / clip.w - x) < 1e-8 && Math.abs(clip.y / clip.w - y) < 1e-8, s"($x, $y) at $partOfWay of the way: $clip")
@@ -177,7 +177,7 @@ class Pga3dViewMatrix4dTest extends AnyFunSuiteLike with ScalaCheckPropertyCheck
   }
 
   test("a mirror: a thing is drawn where the eye sees its reflection on the glass, mirrored across, and the glass is the near plane") {
-    forAll(rectangles, distances, distances, placesOnRectangle, placesOnRectangle) { (glass, eyeAboveGlass, thingAboveGlass, thingX, thingY) =>
+    forAll(rectangles, distances, distances, placesOnRectangle, placesOnRectangle, MinSuccessful(1000)) { (glass, eyeAboveGlass, thingAboveGlass, thingX, thingY) =>
       val eye = glass.pointAt(0.3, -0.7) + glass.normalizedNormal * eyeAboveGlass
       val imageOfEye = glass.plane.sandwich(eye).toPoint
       val fromBehind = glass.copy(halfRight = -glass.halfRight)

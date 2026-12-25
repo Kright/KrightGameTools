@@ -120,7 +120,7 @@ class Pga3dConvexVolumeTest extends AnyFunSuiteLike with ScalaCheckPropertyCheck
   }
 
   test("apply normalizes the planes: unit planes scaled by a positive factor are kept as the unit ones") {
-    forAll(planesUpTo(4), Gen.choose(0.01, 100.0)) { (planes, factor) =>
+    forAll(planesUpTo(4), Gen.choose(0.01, 100.0), MinSuccessful(1000)) { (planes, factor) =>
       val volume = Pga3dConvexVolume(planes.map(_ * factor))
       assert(volume.planes.size == planes.size)
       for (i <- planes.indices) {

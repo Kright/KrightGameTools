@@ -144,7 +144,7 @@ class RotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("toMatrix3d and toMatrix4d are the matrices of the sandwich") {
-    forAll(Pga3dGenerators.rotors, Pga3dGenerators.vectors, Pga3dGenerators.projectivePoints) { (q, v, p) =>
+    forAll(Pga3dGenerators.rotors, Pga3dGenerators.vectors, Pga3dGenerators.projectivePoints, MinSuccessful(1000)) { (q, v, p) =>
       val moved = q.sandwich(v)
       assert((q.toMatrix3d * matrixFromValues(3, 1)(v.x, v.y, v.z)).equalsWithEps(matrixFromValues(3, 1)(moved.x, moved.y, moved.z), 1e-12))
       val movedPoint = q.sandwich(p)
@@ -193,7 +193,7 @@ class RotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("nearestTo rejects mirroring, flattened and not finite matrices") {
-    forAll(Pga3dGenerators.normalizedRotors, Pga3dGenerators.normalizedRotors, Gen.oneOf(0.0, -1e-3, -1.0)) { (q, stretchAxes, last) =>
+    forAll(Pga3dGenerators.normalizedRotors, Pga3dGenerators.normalizedRotors, Gen.oneOf(0.0, -1e-3, -1.0), MinSuccessful(1000)) { (q, stretchAxes, last) =>
       assertThrows[IllegalArgumentException](Pga3dRotor.nearestTo(stretched(q, stretchAxes, 2.0, 0.5, last)))
     }
     assertThrows[IllegalArgumentException](Pga3dRotor.nearestTo(Matrix3d(new Array[Double](9))))
@@ -201,7 +201,7 @@ class RotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("nearestTo tells a thin matrix from a flattened or mirroring one at any scale") {
-    forAll(Pga3dGenerators.normalizedRotors, Pga3dGenerators.normalizedRotors, Gen.oneOf(1e-100, 1.0, 1e100)) { (q, stretchAxes, scale) =>
+    forAll(Pga3dGenerators.normalizedRotors, Pga3dGenerators.normalizedRotors, Gen.oneOf(1e-100, 1.0, 1e100), MinSuccessful(1000)) { (q, stretchAxes, scale) =>
       for (thin <- ArraySeq(stretched(q, stretchAxes, scale * 1.0, scale * 1.0, scale * 1e-8), stretched(q, stretchAxes, scale * 1.0, scale * 1e-6, scale * 1e-6))) {
         val restored = Pga3dRotor.nearestTo(thin)
         assert(Math.min((restored - q).norm, (restored + q).norm) < 1e-8)

@@ -151,7 +151,7 @@ class RotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("toMatrix2d and toMatrix3d are the matrices of the sandwich") {
-    forAll(Pga2dGenerators.rotors, Pga2dGenerators.vectors, Pga2dGenerators.projectivePoints) { (q, v, p) =>
+    forAll(Pga2dGenerators.rotors, Pga2dGenerators.vectors, Pga2dGenerators.projectivePoints, MinSuccessful(1000)) { (q, v, p) =>
       val moved = q.sandwich(v)
       assert((q.toMatrix2d * matrixFromValues(2, 1)(v.x, v.y)).equalsWithEps(matrixFromValues(2, 1)(moved.x, moved.y), 1e-12))
       val movedPoint = q.sandwich(p)
@@ -199,7 +199,7 @@ class RotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("nearestTo rejects mirroring, flattened and not finite matrices") {
-    forAll(Pga2dGenerators.normalizedRotors, Pga2dGenerators.normalizedRotors, Gen.oneOf(0.0, -1e-3, -1.0)) { (q, stretchAxes, last) =>
+    forAll(Pga2dGenerators.normalizedRotors, Pga2dGenerators.normalizedRotors, Gen.oneOf(0.0, -1e-3, -1.0), MinSuccessful(1000)) { (q, stretchAxes, last) =>
       assertThrows[IllegalArgumentException](Pga2dRotor.nearestTo(stretched(q, stretchAxes, 2.0, last)))
     }
     assertThrows[IllegalArgumentException](Pga2dRotor.nearestTo(Matrix2d(new Array[Double](4))))
@@ -207,7 +207,7 @@ class RotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("nearestTo tells a thin matrix from a flattened or mirroring one at any scale") {
-    forAll(Pga2dGenerators.normalizedRotors, Pga2dGenerators.normalizedRotors, Gen.oneOf(1e-100, 1.0, 1e100)) { (q, stretchAxes, scale) =>
+    forAll(Pga2dGenerators.normalizedRotors, Pga2dGenerators.normalizedRotors, Gen.oneOf(1e-100, 1.0, 1e100), MinSuccessful(1000)) { (q, stretchAxes, scale) =>
       val restored = Pga2dRotor.nearestTo(stretched(q, stretchAxes, scale * 1.0, scale * 1e-8))
       assert(Math.min((restored - q).norm, (restored + q).norm) < 1e-8)
       assertThrows[IllegalArgumentException](Pga2dRotor.nearestTo(stretched(q, stretchAxes, scale * 2.0, scale * 1e-10)))

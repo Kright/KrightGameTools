@@ -22,14 +22,14 @@ class BisectionTest extends AnyFunSuite with ScalaCheckPropertyChecks:
   }
 
   test("search with a tolerance stops before the border and no farther than the tolerance from it") {
-    forAll(ways, Gen.choose(1e-6, 10.0)) { case ((from, to, border), tolerance) =>
+    forAll(ways, Gen.choose(1e-6, 10.0), MinSuccessful(1000)) { case ((from, to, border), tolerance) =>
       val found = Bisection.search(from, to, tolerance)(isNotBeyond(_, border, from, to))
       assert(isNotBeyond(found, border, from, to) && Math.abs(found - border) <= tolerance)
     }
   }
 
   test("search asks no more than maxIterations times and halves the error every time") {
-    forAll(ways, Gen.choose(0, 30)) { case ((from, to, border), maxIterations) =>
+    forAll(ways, Gen.choose(0, 30), MinSuccessful(1000)) { case ((from, to, border), maxIterations) =>
       var asked = 0
       val found = Bisection.search(from, to, maxIterations = maxIterations) { x =>
         asked += 1
@@ -63,7 +63,7 @@ class BisectionTest extends AnyFunSuite with ScalaCheckPropertyChecks:
   }
 
   test("searchIndex in a sorted array, from either side") {
-    forAll(Gen.listOf(Gen.choose(-10, 10)), Gen.choose(-12, 12)) { (values, x) =>
+    forAll(Gen.listOf(Gen.choose(-10, 10)), Gen.choose(-12, 12), MinSuccessful(1000)) { (values, x) =>
       val sorted = values.sorted.toArray
       val expected = sorted.count(_ <= x) - 1
       assert(Bisection.searchIndex(from = -1, to = sorted.length)(sorted(_) <= x) == expected)

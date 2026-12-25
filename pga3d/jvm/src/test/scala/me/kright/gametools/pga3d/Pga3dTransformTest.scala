@@ -183,7 +183,7 @@ class Pga3dTransformTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   }
 
   test("toMatrix4d is the matrix of the sandwich") {
-    forAll(Pga3dGenerators.normalizedMotors, Pga3dGenerators.projectivePoints) { (motor, p) =>
+    forAll(Pga3dGenerators.normalizedMotors, Pga3dGenerators.projectivePoints, MinSuccessful(1000)) { (motor, p) =>
       val transform = Pga3dTransform.fromNormalized(motor)
       val moved = transform.sandwich(p)
       val column = transform.toMatrix4d * matrixFromValues(4, 1)(p.x, p.y, p.z, p.w)

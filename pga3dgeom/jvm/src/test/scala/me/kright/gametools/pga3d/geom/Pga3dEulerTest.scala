@@ -66,14 +66,14 @@ class Pga3dEulerTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
         s"$found != $expected")
 
     test(s"$name: toRotor is the product of the three turns") {
-      forAll(angles, angles, angles) { (first, middle, last) =>
+      forAll(angles, angles, angles, MinSuccessful(1000)) { (first, middle, last) =>
         val product = turnFirst(first).geometric(turnMiddle(middle)).geometric(turnLast(last))
         assert(difference(toRotor(first, middle, last), product) < 1e-14)
       }
     }
 
     test(s"$name: angles to a rotor and back are the same, whatever the length and the sign of the rotor") {
-      forAll(angles, middles, angles, Gen.oneOf(1.0, -1.0, 1e-3, -1e3)) { (first, middle, last, factor) =>
+      forAll(angles, middles, angles, Gen.oneOf(1.0, -1.0, 1e-3, -1e3), MinSuccessful(1000)) { (first, middle, last, factor) =>
         assertAngles(toRotor(first, middle, last) * factor, (first, middle, last), 1e-13)
       }
     }
@@ -95,14 +95,14 @@ class Pga3dEulerTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
     }
 
     test(s"$name: at the vertical the last angle is 0") {
-      forAll(angles, angles, Gen.oneOf(-1.0, 1.0)) { (first, last, up) =>
+      forAll(angles, angles, Gen.oneOf(-1.0, 1.0), MinSuccessful(1000)) { (first, last, up) =>
         val (_, foundMiddle, foundLast) = toAngles(toRotor(first, up * halfPi, last))
         assert(foundLast == 0.0 && Math.abs(foundMiddle - up * halfPi) < 1e-15)
       }
     }
 
     test(s"$name: a turn about one axis leaves the other two angles 0") {
-      forAll(middles) { angle =>
+      forAll(middles, MinSuccessful(1000)) { angle =>
         assertAngles(turnFirst(angle), (angle, 0.0, 0.0), 1e-15)
         assertAngles(turnMiddle(angle), (0.0, angle, 0.0), 1e-15)
         assertAngles(turnLast(angle), (0.0, 0.0, angle), 1e-15)

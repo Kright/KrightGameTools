@@ -136,7 +136,7 @@ class Pga2dProjectiveTransformTest extends AnyFunSuiteLike with ScalaCheckProper
   }
 
   test("toMatrix3d is the matrix of the sandwich") {
-    forAll(Pga2dGenerators.anyMotors, Pga2dGenerators.projectivePoints) { (motor, p) =>
+    forAll(Pga2dGenerators.anyMotors, Pga2dGenerators.projectivePoints, MinSuccessful(1000)) { (motor, p) =>
       val transform = Pga2dProjectiveTransform(motor)
       assert((Pga2dMatrix.multiply(transform.toMatrix3d, p) - transform.sandwich(p)).norm < 1e-12)
     }
