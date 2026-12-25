@@ -114,7 +114,7 @@ object Pga2dScalaAlgebra extends ScalaPgaAlgebra:
     DefProjection(),
     DefMotorAndRotorAxes(),
     DefMotorOrigin(),
-    DefMotorToMatrix(),
+    DefToMatrix(),
   )
 
   override val binaryOperations = ArraySeq(

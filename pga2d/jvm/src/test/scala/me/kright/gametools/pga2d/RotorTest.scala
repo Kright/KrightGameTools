@@ -1,5 +1,7 @@
 package me.kright.gametools.pga2d
 
+import me.kright.gametools.matrix.{*, given}
+import org.scalacheck.Gen
 import org.scalatest.funsuite.AnyFunSuiteLike
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import scala.collection.immutable.ArraySeq
@@ -144,5 +146,35 @@ class RotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   test("normalizedByNorm gives norm 1") {
     forAll(Pga2dGenerators.rotors.filter(_.norm > 1e-9), MinSuccessful(1000)) { r =>
       assert(Math.abs(r.normalizedByNorm.norm - 1.0) < 1e-12)
+    }
+  }
+
+  test("toMatrix2d and toMatrix3d are the matrices of the sandwich") {
+    forAll(Pga2dGenerators.rotors, Pga2dGenerators.vectors, Pga2dGenerators.projectivePoints) { (q, v, p) =>
+      val moved = q.sandwich(v)
+      assert((q.toMatrix2d * matrixFromValues(2, 1)(v.x, v.y)).equalsWithEps(matrixFromValues(2, 1)(moved.x, moved.y), 1e-12))
+      val movedPoint = q.sandwich(p)
+      assert((Pga2dMatrix.multiply(q.toMatrix3d, p) - movedPoint).norm < 1e-12)
+    }
+  }
+
+  test("fromMatrix restores the rotation of a rotor and of a motor") {
+    forAll(Pga2dGenerators.normalizedMotors, MinSuccessful(1000)) { motor =>
+      val q = motor.toRotorUnsafe
+      for (m <- ArraySeq(q.toMatrix2d, q.toMatrix3d, motor.toMatrix3d)) {
+        val restored = Pga2dRotor.fromMatrix(m)
+        assert(Math.min((restored - q).norm, (restored + q).norm) < 1e-14)
+      }
+    }
+  }
+
+  test("fromMatrix of an imprecise matrix is normalized and as precise as the matrix") {
+    val errors = Gen.containerOfN[ArraySeq, Double](4, Gen.choose(-1e-6, 1e-6))
+    forAll(Pga2dGenerators.normalizedRotors, errors, MinSuccessful(1000)) { (q, error) =>
+      val m = q.toMatrix2d
+      m.mapWithIndexInplace((value, y, x) => value + error(y * 2 + x))
+      val restored = Pga2dRotor.fromMatrix(m)
+      assert(Math.abs(restored.norm - 1.0) < 1e-15)
+      assert(Math.min((restored - q).norm, (restored + q).norm) < 5e-6)
     }
   }

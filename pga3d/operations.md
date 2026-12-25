@@ -464,6 +464,8 @@ by a `Double`. Companion-object helpers (e.g. `Pga3dRotor.rotation`) are not lis
 - `axisX: Pga3dVector`
 - `axisY: Pga3dVector`
 - `axisZ: Pga3dVector`
+- `toMatrix3d: ArrayView2dFlat[Double]`
+- `toMatrix4d: ArrayView2dFlat[Double]`
 - `projectToRotationInPlane(plane: Pga3dPlaneCentral): Pga3dRotor`
 - `restoreRotationInPlane(plane: Pga3dPlaneCentral): Double`
 - `restoreRotationInPlaneX: Double`

@@ -2,6 +2,8 @@ package me.kright.gametools.pga.codegen.scalagen.pga2d.ops
 
 import me.kright.gametools.ga.PGA2
 import me.kright.gametools.pga.codegen.scalagen.common.{GeneratedCode, MultivectorUnaryOp}
+import me.kright.gametools.pga.codegen.scalagen.common.ops.DefToMatrix
+import me.kright.gametools.pga.codegen.scalagen.pga2d.Pga2dScalaAlgebra
 import me.kright.gametools.pga.codegen.scalagen.pga2d.Pga2dScalaAlgebra.{lineCentral, rotor, vector}
 
 object DefObjectMethodsForRotor:
@@ -61,6 +63,8 @@ object DefObjectMethodsForRotor:
                |  if (cosT > -0.9) ${cls.name}(1.0 + cosT, sinT).normalizedByNorm
                |  else ${cls.name}(sinT, 1.0 - cosT).normalizedByNorm
                |}""".stripMargin)
+
+          DefToMatrix.generateFromMatrix(code, fromAxesNormalizes = true)(using Pga2dScalaAlgebra)
         }
       }
     }

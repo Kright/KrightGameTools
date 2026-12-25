@@ -2,7 +2,7 @@ package me.kright.gametools.pga.codegen.scalagen.common
 
 import me.kright.gametools.ga.*
 import me.kright.gametools.pga.codegen.common.{MultivectorField, MultivectorSubClass}
-import me.kright.gametools.pga.codegen.scalagen.common.ops.{DefMotorToMatrix, DefVariablesComponentsCount}
+import me.kright.gametools.pga.codegen.scalagen.common.ops.{DefToMatrix, DefVariablesComponentsCount}
 import me.kright.gametools.symbolic.Sym
 import me.kright.gametools.symbolic.transform.simplifiers.ReplaceSumOrProduct
 import me.kright.gametools.mathutil.Sign
@@ -57,7 +57,10 @@ class ScalaMultivectorSubClass(name: String,
     ("/**" +: all.map(l => if (l.isEmpty) " *" else s" * $l") :+ " */").mkString("\n")
 
   override def generateImports(): String =
-    val matrixImports = if (this == algebra.motor) DefMotorToMatrix.imports else ""
+    val matrixImports =
+      if (this == algebra.motor) DefToMatrix.imports
+      else if (this == algebra.rotor) DefToMatrix.rotorImports
+      else ""
     s"""import scala.annotation.targetName
        |${matrixImports}import me.kright.gametools.flatarray.FlatDoubleSerializer
        |import me.kright.gametools.mathutil.CanEqualWithEps

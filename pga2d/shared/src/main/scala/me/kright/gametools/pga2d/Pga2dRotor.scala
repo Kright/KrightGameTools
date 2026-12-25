@@ -1,6 +1,8 @@
 package me.kright.gametools.pga2d
 
 import scala.annotation.targetName
+import me.kright.arrayview.{ArrayView2d, ArrayView2dFlat}
+import me.kright.gametools.matrix.{Matrix2d, Matrix3d}
 import me.kright.gametools.flatarray.FlatDoubleSerializer
 import me.kright.gametools.mathutil.CanEqualWithEps
 
@@ -196,6 +198,23 @@ final case class Pga2dRotor(s: Double = 0.0,
       x = 2.0 * s * xy,
       y = (s * s - xy * xy),
     )
+
+  def toMatrix2d: ArrayView2dFlat[Double] =
+    val ox = axisX
+    val oy = axisY
+    Matrix2d(Array(
+      ox.x, oy.x,
+      ox.y, oy.y,
+    ))
+
+  def toMatrix3d: ArrayView2dFlat[Double] =
+    val ox = axisX
+    val oy = axisY
+    Matrix3d(Array(
+      ox.x, oy.x, 0.0,
+      ox.y, oy.y, 0.0,
+      0.0, 0.0, normSquare,
+    ))
 
   infix def geometric(r: Pga2dMotor): Pga2dMotor =
     Pga2dMotor(
@@ -969,3 +988,12 @@ object Pga2dRotor:
     if (cosT > -0.9) Pga2dRotor(1.0 + cosT, sinT).normalizedByNorm
     else Pga2dRotor(sinT, 1.0 - cosT).normalizedByNorm
   }
+
+  /** the matrix must have no scale and no mirroring, this is not checked */
+  def fromMatrix(m: ArrayView2d[Double]): Pga2dRotor =
+    require(m.shape0 == m.shape1 && (m.shape0 == 2 || m.shape0 == 3))
+
+    fromAxes(
+      axisX = Pga2dVector(m(0, 0), m(1, 0)),
+      axisY = Pga2dVector(m(0, 1), m(1, 1)),
+    )

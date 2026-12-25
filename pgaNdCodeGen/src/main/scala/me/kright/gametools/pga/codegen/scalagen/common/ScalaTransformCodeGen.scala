@@ -3,7 +3,7 @@ package me.kright.gametools.pga.codegen.scalagen.common
 import me.kright.gametools.ga.MultiVector
 import me.kright.gametools.mathutil.Sign
 import me.kright.gametools.pga.codegen.common.MultivectorField
-import me.kright.gametools.pga.codegen.scalagen.common.ops.DefMotorToMatrix
+import me.kright.gametools.pga.codegen.scalagen.common.ops.DefToMatrix
 import me.kright.gametools.symbolic.{Sym, Symbolic, SymbolicStr}
 import me.kright.gametools.symbolic.transform.simplifiers.ReplaceSumOrProduct
 
@@ -202,7 +202,7 @@ class ScalaTransformCodeGen(protected val normalized: Boolean)(using protected v
   override def targetPackage: String = algebra.targetPackage
 
   override def generateImports(): String =
-    s"""${DefMotorToMatrix.imports}import me.kright.gametools.flatarray.FlatDoubleSerializer
+    s"""${DefToMatrix.imports}import me.kright.gametools.flatarray.FlatDoubleSerializer
        |import me.kright.gametools.mathutil.CanEqualWithEps
        |""".stripMargin
 
@@ -332,7 +332,7 @@ class ScalaTransformCodeGen(protected val normalized: Boolean)(using protected v
           require(isZero(entry), s"toMatrix: $entry is not a cached coefficient")
           "0.0"
 
-    DefMotorToMatrix.generateMethod(code, DefMotorToMatrix.sandwichRows(motorSelf).map(_.map(cachedName)), entriesSeparator = ", ")
+    DefToMatrix.generateMethod(code, DefToMatrix.sandwichRows(motorSelf).map(_.map(cachedName)), entriesSeparator = ", ")
 
   private def generateApply(code: ScalaCodeBuilder): Unit =
     if (normalized) {

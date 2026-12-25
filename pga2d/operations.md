@@ -347,6 +347,8 @@ by a `Double`. Companion-object helpers (e.g. `Pga2dRotor.rotation`) are not lis
 - `toProjectiveTranslatorUnsafe: Pga2dProjectiveTranslator`
 - `axisX: Pga2dVector`
 - `axisY: Pga2dVector`
+- `toMatrix2d: ArrayView2dFlat[Double]`
+- `toMatrix3d: ArrayView2dFlat[Double]`
 
 ### Pga2dProjectivePoint
 

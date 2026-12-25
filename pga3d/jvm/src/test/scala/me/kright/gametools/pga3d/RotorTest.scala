@@ -1,5 +1,6 @@
 package me.kright.gametools.pga3d
 
+import me.kright.gametools.matrix.{*, given}
 import org.scalatest.funsuite.AnyFunSuiteLike
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import org.scalacheck.Gen
@@ -131,4 +132,35 @@ class RotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
     val q = Pga3dRotor(0, 1, 0, 0) // xy = 1
     val restored = Pga3dRotor.fromAxes(q.axisX, q.axisY, q.axisZ)
     assert((restored - q).norm < 1e-12 || (restored + q).norm < 1e-12)
+  }
+
+  test("toMatrix3d and toMatrix4d are the matrices of the sandwich") {
+    forAll(Pga3dGenerators.rotors, Pga3dGenerators.vectors, Pga3dGenerators.projectivePoints) { (q, v, p) =>
+      val moved = q.sandwich(v)
+      assert((q.toMatrix3d * matrixFromValues(3, 1)(v.x, v.y, v.z)).equalsWithEps(matrixFromValues(3, 1)(moved.x, moved.y, moved.z), 1e-12))
+      val movedPoint = q.sandwich(p)
+      val column = q.toMatrix4d * matrixFromValues(4, 1)(p.x, p.y, p.z, p.w)
+      assert(column.equalsWithEps(matrixFromValues(4, 1)(movedPoint.x, movedPoint.y, movedPoint.z, movedPoint.w), 1e-12), column.show)
+    }
+  }
+
+  test("fromMatrix restores the rotation of a rotor and of a motor") {
+    forAll(Pga3dGenerators.normalizedMotors, MinSuccessful(1000)) { motor =>
+      val q = motor.toRotorUnsafe
+      for (m <- ArraySeq(q.toMatrix3d, q.toMatrix4d, motor.toMatrix4d)) {
+        val restored = Pga3dRotor.fromMatrix(m)
+        assert(Math.min((restored - q).norm, (restored + q).norm) < 1e-14)
+      }
+    }
+  }
+
+  test("fromMatrix of an imprecise matrix is normalized and as precise as the matrix") {
+    val errors = Gen.containerOfN[ArraySeq, Double](9, Gen.choose(-1e-6, 1e-6))
+    forAll(Pga3dGenerators.normalizedRotors, errors, MinSuccessful(1000)) { (q, error) =>
+      val m = q.toMatrix3d
+      m.mapWithIndexInplace((value, y, x) => value + error(y * 3 + x))
+      val restored = Pga3dRotor.fromMatrix(m)
+      assert(Math.abs(restored.norm - 1.0) < 1e-15)
+      assert(Math.min((restored - q).norm, (restored + q).norm) < 5e-6)
+    }
   }

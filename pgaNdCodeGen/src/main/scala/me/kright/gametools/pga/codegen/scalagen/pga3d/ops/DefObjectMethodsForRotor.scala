@@ -3,6 +3,7 @@ package me.kright.gametools.pga.codegen.scalagen.pga3d.ops
 import me.kright.gametools.ga.PGA3
 import me.kright.gametools.pga.codegen.common.{FormulaTemplate, SharedFormulas}
 import me.kright.gametools.pga.codegen.scalagen.common.{GeneratedCode, MultivectorUnaryOp}
+import me.kright.gametools.pga.codegen.scalagen.common.ops.DefToMatrix
 import me.kright.gametools.pga.codegen.scalagen.pga3d.Pga3dScalaAlgebra
 import me.kright.gametools.pga.codegen.scalagen.pga3d.Pga3dScalaAlgebra.{planeCentral, rotor, vector}
 
@@ -77,8 +78,9 @@ object DefObjectMethodsForRotor:
                |      yz = (m20 + m02) * invXY
                |    )
                |  }
-               |}
-               |""".stripMargin)
+               |}""".stripMargin)
+
+          DefToMatrix.generateFromMatrix(code, fromAxesNormalizes = false)(using Pga3dScalaAlgebra)
         }
       }
     }
