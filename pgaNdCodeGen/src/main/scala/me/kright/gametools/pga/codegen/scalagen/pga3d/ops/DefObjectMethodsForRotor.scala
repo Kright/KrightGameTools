@@ -83,7 +83,7 @@ object DefObjectMethodsForRotor:
                |  rotor.normalizedByNorm
                |}""".stripMargin)
 
-          DefToMatrix.generateFromMatrix(code)(using Pga3dScalaAlgebra)
+          DefToMatrix.generateRotorFromMatrix(code)(using Pga3dScalaAlgebra)
         }
       }
     }

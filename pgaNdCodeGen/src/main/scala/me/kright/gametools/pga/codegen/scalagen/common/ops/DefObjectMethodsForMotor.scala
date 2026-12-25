@@ -13,6 +13,8 @@ object DefObjectMethodsForMotor:
                |val id: ${cls.typeName} = ${cls.typeName}($idArgs)
                |
                |def addVector(v: ${algebra.vector.typeName}): ${cls.typeName} = ${algebra.translator.name}.addVector(v).toMotor""".stripMargin)
+
+          DefToMatrix.generateMotorFromMatrix(code)
         }
       }
     }

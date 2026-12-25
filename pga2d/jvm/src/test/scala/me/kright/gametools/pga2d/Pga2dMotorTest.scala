@@ -1,7 +1,10 @@
 package me.kright.gametools.pga2d
 
+import org.scalacheck.Gen
 import org.scalatest.funsuite.AnyFunSuiteLike
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
+
+import scala.collection.immutable.ArraySeq
 
 class Pga2dMotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   test("motor renormalization") {
@@ -78,5 +81,25 @@ class Pga2dMotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
   test("toMatrix3d is the matrix of the sandwich") {
     forAll(Pga2dGenerators.anyMotors, Pga2dGenerators.projectivePoints) { (motor, p) =>
       assert((Pga2dMatrix.multiply(motor.toMatrix3d, p) - motor.sandwich(p)).norm < 1e-12)
+    }
+  }
+
+  test("fromMatrix restores a motor and a transform") {
+    forAll(Pga2dGenerators.normalizedMotors, MinSuccessful(1000)) { motor =>
+      for (matrix <- ArraySeq(motor.toMatrix3d, Pga2dTransform(motor).toMatrix3d)) {
+        val restored = Pga2dMotor.fromMatrix(matrix)
+        assert(Math.min((restored - motor).norm, (restored + motor).norm) < 1e-13)
+      }
+    }
+  }
+
+  test("fromMatrix of an imprecise matrix is normalized and keeps the origin") {
+    val errors = Gen.containerOfN[ArraySeq, Double](9, Gen.choose(-1e-6, 1e-6))
+    forAll(Pga2dGenerators.normalizedMotors, errors, MinSuccessful(1000)) { (motor, error) =>
+      val m = motor.toMatrix3d
+      m.mapWithIndexInplace((value, y, x) => value + error(y * 3 + x))
+      val restored = Pga2dMotor.fromMatrix(m)
+      assert(Math.abs(restored.bulkNorm - 1.0) < 1e-15)
+      assert((restored.origin - Pga2dPoint(m(0, 2), m(1, 2))).norm < 1e-13)
     }
   }

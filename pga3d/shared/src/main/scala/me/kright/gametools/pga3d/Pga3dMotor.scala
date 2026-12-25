@@ -1,7 +1,7 @@
 package me.kright.gametools.pga3d
 
 import scala.annotation.targetName
-import me.kright.arrayview.ArrayView2dFlat
+import me.kright.arrayview.{ArrayView2d, ArrayView2dFlat}
 import me.kright.gametools.matrix.Matrix4d
 import me.kright.gametools.flatarray.FlatDoubleSerializer
 import me.kright.gametools.mathutil.CanEqualWithEps
@@ -2491,3 +2491,9 @@ object Pga3dMotor:
   val id: Pga3dMotor = Pga3dMotor(1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
 
   def addVector(v: Pga3dVector): Pga3dMotor = Pga3dTranslator.addVector(v).toMotor
+
+  /** the matrix must have no scale and no mirroring, this is not checked */
+  def fromMatrix(m: ArrayView2d[Double]): Pga3dMotor =
+    require(m.shape0 == 4 && m.shape1 == 4)
+
+    Pga3dTranslator.addVector(Pga3dVector(m(0, 3), m(1, 3), m(2, 3))).geometric(Pga3dRotor.fromMatrix(m))

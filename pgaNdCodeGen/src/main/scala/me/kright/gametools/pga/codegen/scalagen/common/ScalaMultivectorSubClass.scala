@@ -58,7 +58,7 @@ class ScalaMultivectorSubClass(name: String,
 
   override def generateImports(): String =
     val matrixImports =
-      if (this == algebra.motor) DefToMatrix.imports
+      if (this == algebra.motor) DefToMatrix.motorImports
       else if (this == algebra.rotor) DefToMatrix.rotorImports
       else ""
     s"""import scala.annotation.targetName

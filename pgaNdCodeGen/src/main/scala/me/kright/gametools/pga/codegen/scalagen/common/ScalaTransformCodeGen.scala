@@ -202,7 +202,7 @@ class ScalaTransformCodeGen(protected val normalized: Boolean)(using protected v
   override def targetPackage: String = algebra.targetPackage
 
   override def generateImports(): String =
-    s"""${DefToMatrix.imports}import me.kright.gametools.flatarray.FlatDoubleSerializer
+    s"""${DefToMatrix.transformImports}import me.kright.gametools.flatarray.FlatDoubleSerializer
        |import me.kright.gametools.mathutil.CanEqualWithEps
        |""".stripMargin
 

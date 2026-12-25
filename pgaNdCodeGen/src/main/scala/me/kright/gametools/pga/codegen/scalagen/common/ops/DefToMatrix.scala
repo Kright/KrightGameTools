@@ -26,23 +26,37 @@ object DefToMatrix:
     generateMethod(code, rotation, entriesSeparator = ", ", prelude = axes)
     generateMethod(code, rotation.map(_ :+ "0.0") :+ (fields.map(_ => "0.0") :+ "normSquare"), entriesSeparator = ", ", prelude = axes)
 
-  def generateFromMatrix(code: ScalaCodeBuilder)(using algebra: ScalaPgaAlgebra): Unit =
-    val rotor = algebra.rotor.name
+  private val fromMatrixDoc = "\n/** the matrix must have no scale and no mirroring, this is not checked */"
+
+  def generateRotorFromMatrix(code: ScalaCodeBuilder)(using algebra: ScalaPgaAlgebra): Unit =
     val axes = algebra.vector.variableFields.map(_.name)
     val size = axes.size
-    code("\n/** the matrix must have no scale and no mirroring, this is not checked */")
-    code(s"def fromMatrix(m: ArrayView2d[Double]): $rotor =")
+    code(fromMatrixDoc)
+    code(s"def fromMatrix(m: ArrayView2d[Double]): ${algebra.rotor.name} =")
     code.block {
       code(s"require(m.shape0 == m.shape1 && (m.shape0 == $size || m.shape0 == ${size + 1}))")
       code("")
       code("fromAxes(")
       code.block {
         for ((axis, column) <- axes.zipWithIndex) {
-          code(s"axis${axis.toUpperCase} = ${algebra.vector.name}(${axes.indices.map(row => s"m($row, $column)").mkString(", ")}),")
+          code(s"axis${axis.toUpperCase} = ${vectorFromColumn(column)},")
         }
       }
       code(")")
     }
+
+  def generateMotorFromMatrix(code: ScalaCodeBuilder)(using algebra: ScalaPgaAlgebra): Unit =
+    val size = algebra.vector.variableFields.size
+    code(fromMatrixDoc)
+    code(s"def fromMatrix(m: ArrayView2d[Double]): ${algebra.motor.name} =")
+    code.block {
+      code(s"require(m.shape0 == ${size + 1} && m.shape1 == ${size + 1})")
+      code("")
+      code(s"${algebra.translator.name}.addVector(${vectorFromColumn(size)}).geometric(${algebra.rotor.name}.fromMatrix(m))")
+    }
+
+  private def vectorFromColumn(column: Int)(using algebra: ScalaPgaAlgebra): String =
+    algebra.vector.variableFields.indices.map(row => s"m($row, $column)").mkString(s"${algebra.vector.name}(", ", ", ")")
 
   /** the matrix of `motor.sandwich(projectivePoint)` */
   def sandwichRows(motor: MultiVector[Sym])(using algebra: ScalaPgaAlgebra): Seq[Seq[Sym]] =
@@ -62,13 +76,17 @@ object DefToMatrix:
       code("))")
     }
 
-  def imports(using algebra: ScalaPgaAlgebra): String =
-    s"""import me.kright.arrayview.ArrayView2dFlat
-       |import me.kright.gametools.matrix.Matrix${algebra.projectivePoint.variableFields.size}d
+  private def imports(views: String, matrices: String): String =
+    s"""import me.kright.arrayview.$views
+       |import me.kright.gametools.matrix.$matrices
        |""".stripMargin
+
+  def transformImports(using algebra: ScalaPgaAlgebra): String =
+    imports("ArrayView2dFlat", s"Matrix${algebra.projectivePoint.variableFields.size}d")
+
+  def motorImports(using algebra: ScalaPgaAlgebra): String =
+    imports("{ArrayView2d, ArrayView2dFlat}", s"Matrix${algebra.projectivePoint.variableFields.size}d")
 
   def rotorImports(using algebra: ScalaPgaAlgebra): String =
     val size = algebra.vector.variableFields.size
-    s"""import me.kright.arrayview.{ArrayView2d, ArrayView2dFlat}
-       |import me.kright.gametools.matrix.{Matrix${size}d, Matrix${size + 1}d}
-       |""".stripMargin
+    imports("{ArrayView2d, ArrayView2dFlat}", s"{Matrix${size}d, Matrix${size + 1}d}")
