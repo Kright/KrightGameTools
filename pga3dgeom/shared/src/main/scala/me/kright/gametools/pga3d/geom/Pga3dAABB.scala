@@ -135,6 +135,12 @@ case class Pga3dAABB(min: Pga3dPoint,
       (min.y - expand <= a.min.y && max.y + expand >= a.max.y) &&
       (min.z - expand <= a.min.z && max.z + expand >= a.max.z)
 
+  def contains(box: Pga3dOBB): Boolean =
+    contains(Pga3dAABB(box))
+
+  def contains(box: Pga3dOBB, expand: Double): Boolean =
+    contains(Pga3dAABB(box), expand)
+
 
   private def intersects1d(min1: Double, max1: Double, min2: Double, max2: Double): Boolean =
     !(min1 > max2 || min2 > max1)
@@ -149,6 +155,12 @@ case class Pga3dAABB(min: Pga3dPoint,
     intersects1d(min.x - expand, max.x + expand, a.min.x, a.max.x) &&
       intersects1d(min.y - expand, max.y + expand, a.min.y, a.max.y) &&
       intersects1d(min.z - expand, max.z + expand, a.min.z, a.max.z)
+
+  def intersects(box: Pga3dOBB): Boolean =
+    box.intersects(this)
+
+  def intersects(box: Pga3dOBB, expand: Double): Boolean =
+    this.expand(expand).intersects(box)
 
   def intersects(edge: Pga3dEdge): Boolean =
     intersection(edge) ne null
@@ -230,6 +242,20 @@ object Pga3dAABB:
       z = Math.abs(right.z) + Math.abs(up.z),
     )
     Pga3dAABB(rectangle.center - extents, rectangle.center + extents)
+  }
+
+  def apply(box: Pga3dOBB): Pga3dAABB = {
+    val ox = box.motor.axisX
+    val oy = box.motor.axisY
+    val oz = box.motor.axisZ
+    val h = box.halfSize
+    val center = box.center
+    val extents = Pga3dVector(
+      x = Math.abs(ox.x) * h.x + Math.abs(oy.x) * h.y + Math.abs(oz.x) * h.z,
+      y = Math.abs(ox.y) * h.x + Math.abs(oy.y) * h.y + Math.abs(oz.y) * h.z,
+      z = Math.abs(ox.z) * h.x + Math.abs(oy.z) * h.y + Math.abs(oz.z) * h.z,
+    )
+    Pga3dAABB(center - extents, center + extents)
   }
 
   @targetName("unionPoints")

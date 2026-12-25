@@ -1,6 +1,6 @@
 package me.kright.gametools.pga3d.geom
 
-import me.kright.gametools.pga3d.{Pga3dGenerators, Pga3dPoint, Pga3dVector}
+import me.kright.gametools.pga3d.{Pga3dGenerators, Pga3dPoint, Pga3dTranslator, Pga3dVector}
 import org.scalacheck.Gen
 
 object Pga3dPhysicsGenerators:
@@ -19,6 +19,13 @@ object Pga3dPhysicsGenerators:
       a <- pointIn(aabb)
       b <- pointIn(aabb)
     } yield Pga3dAABB(a).union(b)
+
+  def obbWithCenterIn(aabb: Pga3dAABB): Gen[Pga3dOBB] =
+    for {
+      center <- pointIn(aabb)
+      rotor <- Pga3dGenerators.normalizedRotors
+      halfSize <- vectorIn(Pga3dAABB(Pga3dPoint(0, 0, 0), Pga3dPoint(3, 3, 3)))
+    } yield Pga3dOBB(Pga3dTranslator.addVector(center.toVectorUnsafe).geometric(rotor), halfSize)
 
   def edgeIn(aabb: Pga3dAABB): Gen[Pga3dEdge] =
     for {

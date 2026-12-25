@@ -49,6 +49,12 @@ final case class Pga3dRay(origin: Pga3dPoint,
     if (tNear <= tFar && tFar > 0.0) math.max(tNear, 0.0)
     else Double.PositiveInfinity
   }
+
+  def intersects(box: Pga3dOBB): Boolean =
+    intersectionT(box) < Double.PositiveInfinity
+
+  def intersectionT(box: Pga3dOBB): Double =
+    Pga3dRay(box.toLocal(origin), box.motor.reverseSandwich(direction)).intersectionT(box.localAABB)
 }
 
 object Pga3dRay {

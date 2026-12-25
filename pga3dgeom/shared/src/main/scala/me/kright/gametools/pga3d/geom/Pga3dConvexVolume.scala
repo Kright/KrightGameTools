@@ -1,7 +1,7 @@
 package me.kright.gametools.pga3d.geom
 
 import me.kright.gametools.flatarray.FlatArray
-import me.kright.gametools.pga3d.{Pga3dPlane, Pga3dPoint}
+import me.kright.gametools.pga3d.{Pga3dPlane, Pga3dPoint, Pga3dVector}
 
 /**
  * The intersection of half-spaces: a point is inside when `point v plane >= 0` for every plane, so the
@@ -33,6 +33,19 @@ final class Pga3dConvexVolume private(val planes: FlatArray[Pga3dPlane]):
         z = if (plane.z >= 0.0) aabb.max.z else aabb.min.z,
       )
       if ((innermostVertex v plane) < 0.0) return false
+    }
+    true
+
+  def mayIntersect(box: Pga3dOBB): Boolean =
+    val center = box.center
+    val ox = box.motor.axisX
+    val oy = box.motor.axisY
+    val oz = box.motor.axisZ
+    val h = box.halfSize
+    planes.foreach { plane =>
+      val normal = Pga3dVector(plane.x, plane.y, plane.z)
+      val reach = Math.abs(normal.antiDotI(ox)) * h.x + Math.abs(normal.antiDotI(oy)) * h.y + Math.abs(normal.antiDotI(oz)) * h.z
+      if ((center v plane) < -reach) return false
     }
     true
 

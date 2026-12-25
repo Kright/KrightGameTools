@@ -4,6 +4,7 @@
 
 ### Geometric Primitives
 - **Axis-Aligned Bounding Box (AABB)**: Fast collision detection and spatial partitioning
+- **Oriented Bounding Box (OBB)**: The same with any orientation
 - **Triangles**: 3D triangle representation with various geometric operations
 - **Edges**: Line segments in 3D space with intersection testing
 - **Spheres, Capsules and Cylinders**: Simple bounding volumes with collision queries
@@ -44,6 +45,18 @@ val intersects = aabb.intersects(otherAabb)
 
 // Expand an AABB
 val expanded = aabb.expand(amount)
+```
+
+### `Pga3dOBB`
+An oriented bounding box: a normalized motor and the half size.
+```scala
+val bodyBox = Pga3dOBB(bodyMotor, halfSize)
+
+// from an AABB; a motor turns it
+val turned = motor.sandwich(Pga3dOBB(aabb))
+
+val intersects = bodyBox.intersects(turned)
+val t = ray.intersectionT(bodyBox)
 ```
 
 ### `Pga3dTriangle`

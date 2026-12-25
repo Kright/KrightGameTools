@@ -76,6 +76,19 @@ class Pga3dConvexVolumeTest extends AnyFunSuiteLike with ScalaCheckPropertyCheck
     assert(out > 100 && out < 900, s"$out of the boxes are out: both cases are met")
   }
 
+  test("mayIntersect of an oriented box is false exactly when all its vertices are outside one of the planes") {
+    val eps = 1e-9
+    var out = 0
+    forAll(planesUpTo(3), Pga3dPhysicsGenerators.obbWithCenterIn(box), MinSuccessful(1000)) { (planes, obb) =>
+      val farthestInside = planes.map(plane => obb.vertices.map(_ v plane).max).min
+      whenever(Math.abs(farthestInside) > eps) {
+        assert(Pga3dConvexVolume(planes).mayIntersect(obb) == (farthestInside > 0.0), s"$obb against $planes")
+        if (farthestInside < 0.0) out += 1
+      }
+    }
+    assert(out > 50 && out < 950, s"$out of the boxes are out: both cases are met")
+  }
+
   test("mayIntersect is never false for a box that has a point of the volume inside") {
     var allVerticesOutside = 0
     val extents = Pga3dPhysicsGenerators.vectorIn(Pga3dAABB(Pga3dPoint(0.0, 0.0, 0.0), Pga3dPoint(3.0, 3.0, 3.0)))
