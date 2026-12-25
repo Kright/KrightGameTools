@@ -84,6 +84,39 @@ object DefObjectMethodsForRotor:
                |}""".stripMargin)
 
           DefToMatrix.generateRotorFromMatrix(code)(using Pga3dScalaAlgebra)
+
+          code(
+            s"""
+               |/** the rotation nearest to a 3x3 or 4x4 matrix with any scale or stretch; a mirroring matrix or one flattened to less than 1e-9 is rejected */
+               |def nearestTo(m: ArrayView2d[Double]): ${cls.name} =
+               |  require(m.shape0 == m.shape1 && (m.shape0 == 3 || m.shape0 == 4))
+               |
+               |  val m00 = m(0, 0)
+               |  val m01 = m(0, 1)
+               |  val m02 = m(0, 2)
+               |  val m10 = m(1, 0)
+               |  val m11 = m(1, 1)
+               |  val m12 = m(1, 2)
+               |  val m20 = m(2, 0)
+               |  val m21 = m(2, 1)
+               |  val m22 = m(2, 2)
+               |
+               |  // the dot product of the matrix and rotor.toMatrix3d is a quadratic form of (s, xy, xz, yz), the nearest rotor maximizes it
+               |  val eigen = SymmetricMatrixDiagonalization.eigen(Matrix4d(Array(
+               |    m00 + m11 + m22, m01 - m10, m02 - m20, m12 - m21,
+               |    m01 - m10, m22 - m00 - m11, -(m12 + m21), m02 + m20,
+               |    m02 - m20, -(m12 + m21), m11 - m00 - m22, -(m01 + m10),
+               |    m12 - m21, m02 + m20, -(m01 + m10), m00 - m11 - m22,
+               |  )))
+               |  val biggest = (0 until 4).maxBy(eigen.diagonal(_))
+               |  val smallest = (0 until 4).minBy(eigen.diagonal(_))
+               |
+               |  // the eigenvalues are the sums of the three stretches with an even number of minuses, the smallest stretch gets the minus of a mirroring
+               |  val smallestStretch = 0.5 * (eigen.diagonal(biggest) + eigen.diagonal(smallest))
+               |  require(smallestStretch > 1e-9 * eigen.diagonal(biggest), s"the matrix is mirroring or flattened: its smallest stretch is $$smallestStretch")
+               |
+               |  val v = eigen.vectors
+               |  ${cls.name}(v(0, biggest), v(1, biggest), v(2, biggest), v(3, biggest)).normalizedByNorm""".stripMargin)
         }
       }
     }

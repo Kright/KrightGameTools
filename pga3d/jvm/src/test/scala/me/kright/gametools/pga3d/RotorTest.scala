@@ -1,5 +1,6 @@
 package me.kright.gametools.pga3d
 
+import me.kright.arrayview.{ArrayView1d, ArrayView2dFlat}
 import me.kright.gametools.matrix.{*, given}
 import org.scalatest.funsuite.AnyFunSuiteLike
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
@@ -170,5 +171,42 @@ class RotorTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
       val restored = Pga3dRotor.fromMatrix(m)
       assert(Math.abs(restored.norm - 1.0) < 1e-15)
       assert(Math.min((restored - q).norm, (restored + q).norm) < 5e-6)
+    }
+  }
+
+  private def stretched(q: Pga3dRotor, stretchAxes: Pga3dRotor, stretch: Double*): ArrayView2dFlat[Double] =
+    val axes = stretchAxes.toMatrix3d
+    q.toMatrix3d * axes * diagonalMatrix(ArrayView1d(stretch.toArray)) * axes.transposed
+
+  test("nearestTo restores the rotation of a scaled and stretched matrix") {
+    val scales = Gen.oneOf(1e-3, 0.5, 1.0, 2.0, 1e3)
+    val stretch = Gen.choose(0.1, 10.0)
+    val stretches = Gen.zip(stretch, stretch, stretch)
+    forAll(Pga3dGenerators.normalizedRotors, Pga3dGenerators.normalizedRotors, scales, stretches, MinSuccessful(1000)) { case (q, stretchAxes, scale, (stretchX, stretchY, stretchZ)) =>
+      val m = stretched(q, stretchAxes, scale * stretchX, scale * stretchY, scale * stretchZ)
+      val homogeneous = identityMatrix(4)
+      for (y <- 0 until 3; x <- 0 until 3) homogeneous(y, x) = m(y, x)
+      for (restored <- ArraySeq(Pga3dRotor.nearestTo(m), Pga3dRotor.nearestTo(homogeneous), Pga3dRotor.nearestTo(m.transposed).reverse)) {
+        assert(Math.min((restored - q).norm, (restored + q).norm) < 1e-13)
+      }
+    }
+  }
+
+  test("nearestTo rejects mirroring, flattened and not finite matrices") {
+    forAll(Pga3dGenerators.normalizedRotors, Pga3dGenerators.normalizedRotors, Gen.oneOf(0.0, -1e-3, -1.0)) { (q, stretchAxes, last) =>
+      assertThrows[IllegalArgumentException](Pga3dRotor.nearestTo(stretched(q, stretchAxes, 2.0, 0.5, last)))
+    }
+    assertThrows[IllegalArgumentException](Pga3dRotor.nearestTo(Matrix3d(new Array[Double](9))))
+    assertThrows[IllegalArgumentException](Pga3dRotor.nearestTo(Matrix3d(Array.fill(9)(Double.NaN))))
+  }
+
+  test("nearestTo tells a thin matrix from a flattened or mirroring one at any scale") {
+    forAll(Pga3dGenerators.normalizedRotors, Pga3dGenerators.normalizedRotors, Gen.oneOf(1e-100, 1.0, 1e100)) { (q, stretchAxes, scale) =>
+      for (thin <- ArraySeq(stretched(q, stretchAxes, scale * 1.0, scale * 1.0, scale * 1e-8), stretched(q, stretchAxes, scale * 1.0, scale * 1e-6, scale * 1e-6))) {
+        val restored = Pga3dRotor.nearestTo(thin)
+        assert(Math.min((restored - q).norm, (restored + q).norm) < 1e-8)
+      }
+      assertThrows[IllegalArgumentException](Pga3dRotor.nearestTo(stretched(q, stretchAxes, scale * 2.0, scale * 0.5, scale * 0.0)))
+      assertThrows[IllegalArgumentException](Pga3dRotor.nearestTo(stretched(q, stretchAxes, scale * 2.0, scale * 0.5, scale * (-1e-3))))
     }
   }

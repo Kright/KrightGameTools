@@ -30,5 +30,6 @@ object Pga3dEulerYXZ:
   def apply(rotor: Pga3dRotor): Pga3dEulerYXZ =
     Pga3dEuler.of(rotor.s, rotor.xy, rotor.xz, rotor.yz)((first, middle, last) => new Pga3dEulerYXZ(first, middle, last))
 
+  /** the matrix must have no scale and no mirroring, this is not checked, see [[Pga3dRotor.nearestTo]] */
   def apply(matrix: ArrayView2d[Double]): Pga3dEulerYXZ =
     Pga3dEulerYXZ(Pga3dRotor.fromMatrix(matrix))

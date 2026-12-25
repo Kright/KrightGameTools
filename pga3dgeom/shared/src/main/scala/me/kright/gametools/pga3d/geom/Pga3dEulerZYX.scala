@@ -31,5 +31,6 @@ object Pga3dEulerZYX:
     // the axes y, x, z shifted cyclically to z, y, x
     Pga3dEuler.of(rotor.s, rotor.yz, -rotor.xy, -rotor.xz)((first, middle, last) => new Pga3dEulerZYX(first, middle, last))
 
+  /** the matrix must have no scale and no mirroring, this is not checked, see [[Pga3dRotor.nearestTo]] */
   def apply(matrix: ArrayView2d[Double]): Pga3dEulerZYX =
     Pga3dEulerZYX(Pga3dRotor.fromMatrix(matrix))

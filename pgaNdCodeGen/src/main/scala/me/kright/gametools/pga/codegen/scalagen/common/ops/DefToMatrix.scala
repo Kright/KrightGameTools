@@ -26,12 +26,10 @@ object DefToMatrix:
     generateMethod(code, rotation, entriesSeparator = ", ", prelude = axes)
     generateMethod(code, rotation.map(_ :+ "0.0") :+ (fields.map(_ => "0.0") :+ "normSquare"), entriesSeparator = ", ", prelude = axes)
 
-  private val fromMatrixDoc = "\n/** the matrix must have no scale and no mirroring, this is not checked */"
-
   def generateRotorFromMatrix(code: ScalaCodeBuilder)(using algebra: ScalaPgaAlgebra): Unit =
     val axes = algebra.vector.variableFields.map(_.name)
     val size = axes.size
-    code(fromMatrixDoc)
+    code("\n/** the matrix must have no scale and no mirroring, this is not checked, see [[nearestTo]] */")
     code(s"def fromMatrix(m: ArrayView2d[Double]): ${algebra.rotor.name} =")
     code.block {
       code(s"require(m.shape0 == m.shape1 && (m.shape0 == $size || m.shape0 == ${size + 1}))")
@@ -47,7 +45,8 @@ object DefToMatrix:
 
   def generateMotorFromMatrix(code: ScalaCodeBuilder)(using algebra: ScalaPgaAlgebra): Unit =
     val size = algebra.vector.variableFields.size
-    code(fromMatrixDoc)
+    val lastRow = ("0" * size + "1").mkString(", ")
+    code(s"\n/** the matrix must have no scale, no mirroring and the last row ($lastRow), this is not checked, see [[${algebra.rotor.name}.nearestTo]] */")
     code(s"def fromMatrix(m: ArrayView2d[Double]): ${algebra.motor.name} =")
     code.block {
       code(s"require(m.shape0 == ${size + 1} && m.shape1 == ${size + 1})")
@@ -89,4 +88,5 @@ object DefToMatrix:
 
   def rotorImports(using algebra: ScalaPgaAlgebra): String =
     val size = algebra.vector.variableFields.size
-    imports("{ArrayView2d, ArrayView2dFlat}", s"{Matrix${size}d, Matrix${size + 1}d}")
+    val eigen = if (size == 3) ", SymmetricMatrixDiagonalization" else ""
+    imports("{ArrayView2d, ArrayView2dFlat}", s"{Matrix${size}d, Matrix${size + 1}d$eigen}")

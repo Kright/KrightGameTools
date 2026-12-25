@@ -10,6 +10,7 @@ object Pga3dEuler:
   inline def yxz(rotor: Pga3dRotor): Pga3dEulerYXZ =
     Pga3dEulerYXZ(rotor)
 
+  /** the matrix must have no scale and no mirroring, this is not checked, see [[Pga3dRotor.nearestTo]] */
   inline def yxz(matrix: ArrayView2d[Double]): Pga3dEulerYXZ =
     Pga3dEulerYXZ(matrix)
 
@@ -19,6 +20,7 @@ object Pga3dEuler:
   inline def zyx(rotor: Pga3dRotor): Pga3dEulerZYX =
     Pga3dEulerZYX(rotor)
 
+  /** the matrix must have no scale and no mirroring, this is not checked, see [[Pga3dRotor.nearestTo]] */
   inline def zyx(matrix: ArrayView2d[Double]): Pga3dEulerZYX =
     Pga3dEulerZYX(matrix)
 

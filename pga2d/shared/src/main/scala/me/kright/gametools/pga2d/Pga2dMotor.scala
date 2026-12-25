@@ -1219,7 +1219,7 @@ object Pga2dMotor:
 
   def addVector(v: Pga2dVector): Pga2dMotor = Pga2dTranslator.addVector(v).toMotor
 
-  /** the matrix must have no scale and no mirroring, this is not checked */
+  /** the matrix must have no scale, no mirroring and the last row (0, 0, 1), this is not checked, see [[Pga2dRotor.nearestTo]] */
   def fromMatrix(m: ArrayView2d[Double]): Pga2dMotor =
     require(m.shape0 == 3 && m.shape1 == 3)
 

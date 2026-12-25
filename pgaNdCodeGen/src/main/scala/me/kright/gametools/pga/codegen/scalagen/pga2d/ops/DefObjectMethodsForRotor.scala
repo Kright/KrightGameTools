@@ -65,6 +65,24 @@ object DefObjectMethodsForRotor:
                |}""".stripMargin)
 
           DefToMatrix.generateRotorFromMatrix(code)(using Pga2dScalaAlgebra)
+
+          code(
+            s"""
+               |/** the rotation nearest to a 2x2 or 3x3 matrix with any scale or stretch; a mirroring matrix or one flattened to less than 1e-9 is rejected */
+               |def nearestTo(m: ArrayView2d[Double]): ${cls.name} =
+               |  require(m.shape0 == m.shape1 && (m.shape0 == 2 || m.shape0 == 3))
+               |
+               |  val m00 = m(0, 0)
+               |  val m01 = m(0, 1)
+               |  val m10 = m(1, 0)
+               |  val m11 = m(1, 1)
+               |
+               |  val sumOfStretches = ${vector.name}(m00 + m11, m10 - m01)
+               |  val smallestStretch = 0.5 * (sumOfStretches.norm - ${vector.name}(m00 - m11, m10 + m01).norm)
+               |  require(smallestStretch > 1e-9 * sumOfStretches.norm, s"the matrix is mirroring or flattened: its smallest stretch is $$smallestStretch")
+               |
+               |  val axisX = sumOfStretches.normalizedByNorm
+               |  fromAxes(axisX, ${vector.name}(-axisX.y, axisX.x))""".stripMargin)
         }
       }
     }

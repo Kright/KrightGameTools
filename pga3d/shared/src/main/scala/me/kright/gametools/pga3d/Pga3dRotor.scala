@@ -2,7 +2,7 @@ package me.kright.gametools.pga3d
 
 import scala.annotation.targetName
 import me.kright.arrayview.{ArrayView2d, ArrayView2dFlat}
-import me.kright.gametools.matrix.{Matrix3d, Matrix4d}
+import me.kright.gametools.matrix.{Matrix3d, Matrix4d, SymmetricMatrixDiagonalization}
 import me.kright.gametools.flatarray.FlatDoubleSerializer
 import me.kright.gametools.mathutil.CanEqualWithEps
 
@@ -1891,7 +1891,7 @@ object Pga3dRotor:
     rotor.normalizedByNorm
   }
 
-  /** the matrix must have no scale and no mirroring, this is not checked */
+  /** the matrix must have no scale and no mirroring, this is not checked, see [[nearestTo]] */
   def fromMatrix(m: ArrayView2d[Double]): Pga3dRotor =
     require(m.shape0 == m.shape1 && (m.shape0 == 3 || m.shape0 == 4))
 
@@ -1900,3 +1900,34 @@ object Pga3dRotor:
       axisY = Pga3dVector(m(0, 1), m(1, 1), m(2, 1)),
       axisZ = Pga3dVector(m(0, 2), m(1, 2), m(2, 2)),
     )
+
+  /** the rotation nearest to a 3x3 or 4x4 matrix with any scale or stretch; a mirroring matrix or one flattened to less than 1e-9 is rejected */
+  def nearestTo(m: ArrayView2d[Double]): Pga3dRotor =
+    require(m.shape0 == m.shape1 && (m.shape0 == 3 || m.shape0 == 4))
+
+    val m00 = m(0, 0)
+    val m01 = m(0, 1)
+    val m02 = m(0, 2)
+    val m10 = m(1, 0)
+    val m11 = m(1, 1)
+    val m12 = m(1, 2)
+    val m20 = m(2, 0)
+    val m21 = m(2, 1)
+    val m22 = m(2, 2)
+
+    // the dot product of the matrix and rotor.toMatrix3d is a quadratic form of (s, xy, xz, yz), the nearest rotor maximizes it
+    val eigen = SymmetricMatrixDiagonalization.eigen(Matrix4d(Array(
+      m00 + m11 + m22, m01 - m10, m02 - m20, m12 - m21,
+      m01 - m10, m22 - m00 - m11, -(m12 + m21), m02 + m20,
+      m02 - m20, -(m12 + m21), m11 - m00 - m22, -(m01 + m10),
+      m12 - m21, m02 + m20, -(m01 + m10), m00 - m11 - m22,
+    )))
+    val biggest = (0 until 4).maxBy(eigen.diagonal(_))
+    val smallest = (0 until 4).minBy(eigen.diagonal(_))
+
+    // the eigenvalues are the sums of the three stretches with an even number of minuses, the smallest stretch gets the minus of a mirroring
+    val smallestStretch = 0.5 * (eigen.diagonal(biggest) + eigen.diagonal(smallest))
+    require(smallestStretch > 1e-9 * eigen.diagonal(biggest), s"the matrix is mirroring or flattened: its smallest stretch is $smallestStretch")
+
+    val v = eigen.vectors
+    Pga3dRotor(v(0, biggest), v(1, biggest), v(2, biggest), v(3, biggest)).normalizedByNorm

@@ -989,7 +989,7 @@ object Pga2dRotor:
     else Pga2dRotor(sinT, 1.0 - cosT).normalizedByNorm
   }
 
-  /** the matrix must have no scale and no mirroring, this is not checked */
+  /** the matrix must have no scale and no mirroring, this is not checked, see [[nearestTo]] */
   def fromMatrix(m: ArrayView2d[Double]): Pga2dRotor =
     require(m.shape0 == m.shape1 && (m.shape0 == 2 || m.shape0 == 3))
 
@@ -997,3 +997,19 @@ object Pga2dRotor:
       axisX = Pga2dVector(m(0, 0), m(1, 0)),
       axisY = Pga2dVector(m(0, 1), m(1, 1)),
     )
+
+  /** the rotation nearest to a 2x2 or 3x3 matrix with any scale or stretch; a mirroring matrix or one flattened to less than 1e-9 is rejected */
+  def nearestTo(m: ArrayView2d[Double]): Pga2dRotor =
+    require(m.shape0 == m.shape1 && (m.shape0 == 2 || m.shape0 == 3))
+
+    val m00 = m(0, 0)
+    val m01 = m(0, 1)
+    val m10 = m(1, 0)
+    val m11 = m(1, 1)
+
+    val sumOfStretches = Pga2dVector(m00 + m11, m10 - m01)
+    val smallestStretch = 0.5 * (sumOfStretches.norm - Pga2dVector(m00 - m11, m10 + m01).norm)
+    require(smallestStretch > 1e-9 * sumOfStretches.norm, s"the matrix is mirroring or flattened: its smallest stretch is $smallestStretch")
+
+    val axisX = sumOfStretches.normalizedByNorm
+    fromAxes(axisX, Pga2dVector(-axisX.y, axisX.x))
