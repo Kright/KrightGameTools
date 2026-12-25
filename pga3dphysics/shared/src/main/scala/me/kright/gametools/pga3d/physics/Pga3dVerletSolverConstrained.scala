@@ -221,7 +221,8 @@ object Pga3dVerletSolverConstrained:
             pointVelocity(transforms, localBs, c.bodyB, g.pB)).antiDotI(g.n)
           val lambda = c.clampLambda(g.dist, -vn / g.wSum)
           if (lambda != 0.0) {
-            val noise = speedNoise(transforms, localBs, c.bodyA, g.pA) + speedNoise(transforms, localBs, c.bodyB, g.pB)
+            val noise = speedNoise(transforms, localBs, c.bodyA, c.anchorA, g.pA) +
+              speedNoise(transforms, localBs, c.bodyB, c.anchorB, g.pB)
             if (Math.abs(vn) > noise) sweepMax = Math.max(sweepMax, Math.abs(lambda))
             if (c.bodyA >= 0) localBs(c.bodyA) = localBs(c.bodyA) + g.gA * lambda
             if (c.bodyB >= 0) localBs(c.bodyB) = localBs(c.bodyB) - g.gB * lambda
@@ -278,6 +279,6 @@ object Pga3dVerletSolverConstrained:
     else Pga3dVector(0.0, 0.0, 0.0)
 
   private def speedNoise(transforms: Array[Pga3dTransform], localBs: Array[Pga3dBivector],
-                         bodyIndex: Int, p: Pga3dPoint): Double =
-    if (bodyIndex >= 0) Pga3dConstraintResolver.speedNoise(transforms(bodyIndex).sandwich(localBs(bodyIndex)), p)
+                         bodyIndex: Int, anchor: Pga3dPoint, p: Pga3dPoint): Double =
+    if (bodyIndex >= 0) Pga3dConstraintResolver.speedNoise(transforms(bodyIndex).sandwich(localBs(bodyIndex)), anchor, p)
     else 0.0

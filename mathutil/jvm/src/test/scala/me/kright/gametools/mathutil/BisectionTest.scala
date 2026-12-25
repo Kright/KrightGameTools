@@ -72,7 +72,7 @@ class BisectionTest extends AnyFunSuite with ScalaCheckPropertyChecks:
   }
 
   test("searchIndex works on the whole range of Int") {
-    forAll { (border: Int) =>
+    forAll(minSuccessful(1000)) { (border: Int) =>
       if (border < Int.MaxValue) assert(Bisection.searchIndex(Int.MinValue, Int.MaxValue)(_ <= border) == border)
       if (border > Int.MinValue) assert(Bisection.searchIndex(Int.MaxValue, Int.MinValue)(_ >= border) == border)
     }

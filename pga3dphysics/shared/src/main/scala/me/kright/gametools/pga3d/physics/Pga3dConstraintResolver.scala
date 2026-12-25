@@ -77,8 +77,7 @@ class Pga3dConstraintResolver[T <: Pga3dPhysicsBody](val bodies: Array[T],
   /**
    * part 2: remove the residual drift of the positions and velocities (call after the step).
    * Both Gauss-Seidel passes run until their corrections fall 1e-12 below the first sweep
-   * or to the rounding noise;
-   * [[projectionIterations]] only bounds them.
+   * or to the rounding noise; [[projectionIterations]] only bounds them.
    */
   override def project(): Unit =
     projectPositions()
@@ -127,7 +126,7 @@ class Pga3dConstraintResolver[T <: Pga3dPhysicsBody](val bodies: Array[T],
               .antiDotI(g.n)
           val lambda = c.clampLambda(g.dist, -vn / g.wSum)
           if (lambda != 0.0) {
-            val noise = speedNoise(c.bodyA, g.pA) + speedNoise(c.bodyB, g.pB)
+            val noise = speedNoise(c.bodyA, c.anchorA, g.pA) + speedNoise(c.bodyB, c.anchorB, g.pB)
             if (Math.abs(vn) > noise) sweepMax = Math.max(sweepMax, Math.abs(lambda))
             if (c.bodyA >= 0) {
               val body = bodies(c.bodyA)
@@ -199,10 +198,10 @@ class Pga3dConstraintResolver[T <: Pga3dPhysicsBody](val bodies: Array[T],
       Pga3dVector(0.0, 0.0, 0.0)
     }
 
-  private def speedNoise(bodyIndex: Int, p: Pga3dPoint): Double =
+  private def speedNoise(bodyIndex: Int, anchor: Pga3dPoint, p: Pga3dPoint): Double =
     if (bodyIndex >= 0) {
       val body = bodies(bodyIndex)
-      Pga3dConstraintResolver.speedNoise(body.transform.sandwich(body.localB), p)
+      Pga3dConstraintResolver.speedNoise(body.transform.sandwich(body.localB), anchor, p)
     } else {
       0.0
     }
@@ -241,13 +240,13 @@ object Pga3dConstraintResolver:
   private[physics] def lengthNoise(c: Pga3dDistanceConstraint, g: Pga3dConstraintGeometry): Double =
     relativeNoise * (g.pA.weightNorm + g.pB.weightNorm + c.anchorA.weightNorm + c.anchorB.weightNorm)
 
-  /** the rounding noise of the velocity of the point p of a body with the world twist globalB */
-  private[physics] def speedNoise(globalB: Pga3dBivector, p: Pga3dPoint): Double =
-    relativeNoise * (globalB.bulkNorm * p.weightNorm + globalB.weightNorm)
+  /** the rounding noise of the velocity of the anchor, a point p in the world, of a body with the world twist globalB */
+  private[physics] def speedNoise(globalB: Pga3dBivector, anchor: Pga3dPoint, p: Pga3dPoint): Double =
+    relativeNoise * (globalB.bulkNorm * (p.weightNorm + anchor.weightNorm) + globalB.weightNorm)
 
   /**
    * runs Gauss-Seidel sweeps until their maximum correction falls 1e-12 below the first sweep;
-   * a sweep returns 0 when its corrections are only rounding noise;
+   * a sweep of the projection returns 0 when its corrections are only rounding noise;
    * maxIterations is only a safety bound - a leftover residual would not shrink with dt, so it
    * would cap the reachable accuracy no matter the solver order
    */
