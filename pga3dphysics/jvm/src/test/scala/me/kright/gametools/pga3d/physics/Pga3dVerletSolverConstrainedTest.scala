@@ -319,3 +319,32 @@ class Pga3dVerletSolverConstrainedTest extends AnyFunSuiteLike:
     assert(dist <= 2.0 * (1.0 + 1e-9), s"dist = $dist")
     assert(state.localBs.head.norm < 100.0)
   }
+
+  test("one rod takes a few sweeps, near the origin and far from it") {
+    for (offset <- List(0.0, 1e3, 1e5)) {
+      val pivot = Pga3dPoint(offset, 0.3 * offset, -0.7 * offset)
+      val anchor = Pga3dPoint(0, 0.1, 0)
+      val inertias = Array[Pga3dInertia](Pga3dInertia.cube(1.0, 0.3, 0.2, 0.1))
+      val start = Array(Pga3dTranslator.addVector(pivot - anchor + Pga3dVector(1, 0, 0)).toMotor)
+      val rods = Array(Pga3dDistanceConstraint.rod(0, anchor, Pga3dDistanceConstraint.world, pivot, 1.0))
+      val dt = 0.002
+
+      val forquesAt: (Array[Pga3dMotor], Array[Pga3dBivector]) => Array[Pga3dBivector] = (motors, _) =>
+        Array(Pga3dForque.force(motors(0).sandwich(inertias(0).centerOfMass).toPointUnsafe, gravity * inertias(0).mass))
+
+      def swing(iterations: Int): (Pga3dMotor, Pga3dBivector) =
+        val localBs = Array(Pga3dBivector.zero)
+        var motors = start
+        var prevMotors = Pga3dVerletSolver.makePrevMotors(inertias, motors, localBs, forquesAt(motors, localBs), dt)
+        for (_ <- 0 until 200) {
+          val nextMotors = new Array[Pga3dMotor](1)
+          Pga3dVerletSolverConstrained.step(inertias, prevMotors, motors, rods, forquesAt, dt, dt, nextMotors, localBs,
+            shakeIterations = iterations, projectionIterations = iterations)
+          prevMotors = motors
+          motors = nextMotors
+        }
+        (motors(0), localBs(0))
+
+      assert(swing(iterations = 15) == swing(iterations = 100), s"offset = $offset")
+    }
+  }

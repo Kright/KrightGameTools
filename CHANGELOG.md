@@ -130,6 +130,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- pga3dphysics: the projection of constraints made up to 100 sweeps over rounding noise.
 - matrix, mathutil: `equalsWithEps` of matrices and `MathUtil.isEquals` took NaN for equal to anything.
 - pga3dgeom, pga2dgeom: `intersects(edge)` and `intersection(edge)` of a flat AABB missed edges that go through it.
 

@@ -254,3 +254,27 @@ class Pga3dConstraintResolverTest extends AnyFunSuiteLike:
       assert(error.errorL < maxErrorL, s"solver = $solver, error = $error")
     }
   }
+
+  test("the projection of one rod stops after a few sweeps, near the origin and far from it") {
+    for (offset <- List(0.0, 1e3, 1e5); anchor <- List(Pga3dPoint(0, 0.1, 0), Pga3dPoint(-5, 0, 0))) {
+      def swing(projectionIterations: Int): Pga3dPhysicsBody =
+        val pivot = Pga3dPoint(offset, 0.3 * offset, -0.7 * offset)
+        val body = Pga3dPhysicsBody.motionless(
+          Pga3dInertia.cube(1.0, 0.3, 0.2, 0.1),
+          Pga3dTranslator.addVector(pivot - anchor + Pga3dVector(1, 0, 0)).toMotor)
+        val rod = Pga3dDistanceConstraint.rod(0, anchor, Pga3dDistanceConstraint.world, pivot, 1.0)
+        val resolver = Pga3dConstraintResolver(Array(body), Array(rod), projectionIterations)
+        val system = Pga3dPhysicsSystem(Array(body), OdeSolverRK4, resolver = resolver)
+
+        for (_ <- 0 until 200) {
+          system.doStep(0.002, _ =>
+            body.addGlobalForque(Pga3dForque.force(body.globalCenterOfMass, Pga3dVector(0, -9.8, 1))))
+        }
+        body
+
+      val limited = swing(projectionIterations = 10)
+      val unlimited = swing(projectionIterations = 100)
+      assert(limited.motor == unlimited.motor, s"offset = $offset, anchor = $anchor")
+      assert(limited.localB == unlimited.localB, s"offset = $offset, anchor = $anchor")
+    }
+  }
