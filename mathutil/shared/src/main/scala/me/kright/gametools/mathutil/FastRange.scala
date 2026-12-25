@@ -32,7 +32,8 @@ object FastRange:
   extension (inline zero: 0) inline infix def to(v: Int): FastRange = FastRange(0, v + 1)
 
 
-final class FastRange(val endExclusive: Int):
+/** a value class: an opaque type would add loads of module objects to the bytecode of every loop */
+final class FastRange(val endExclusive: Int) extends AnyVal:
   inline def foreach(inline body: Int => Unit): Unit = {
     var i = 0
     while (i < endExclusive) {

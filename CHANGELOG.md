@@ -118,6 +118,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `Pga3dBivectorMutable`: an RK4 step takes the same time for 100 bodies, 2-6% less for 10'000
   and up to 30% less for 100'000, where the bodies do not fit into the cache.
 - matrix depends on arrayview 0.4.2.
+- mathutil: `FastRange` is a value class, a loop over it creates no object.
 
 ### Fixed
 
