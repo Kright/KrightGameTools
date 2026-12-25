@@ -13,7 +13,10 @@ import me.kright.gametools.pga3d.{Pga3dPlane, Pga3dPoint, Pga3dVector}
 final class Pga3dConvexVolume private(val planes: FlatArray[Pga3dPlane]):
 
   def contains(p: Pga3dPoint): Boolean =
-    mayIntersectSphere(p.x, p.y, p.z, 0.0)
+    planes.foreach { plane =>
+      if (!((p v plane) >= 0.0)) return false
+    }
+    true
 
   def mayIntersectSphere(x: Double, y: Double, z: Double, r: Double): Boolean =
     val center = Pga3dPoint(x, y, z)

@@ -32,6 +32,10 @@ class Pga3dConvexVolumeTest extends AnyFunSuiteLike with ScalaCheckPropertyCheck
     assert(!above.contains(Pga3dPoint(5.0, -7.0, 1.0)))
   }
 
+  test("contains: a point with a NaN coordinate is out") {
+    assert(!cubeOfHalfSize1.contains(Pga3dPoint(Double.NaN, 0.0, 0.0)))
+  }
+
   test("contains: a point 0.1 outside a face of a cube is out and 0.1 inside is in, at every face") {
     for (axis <- 0 until 3; side <- ArraySeq(-1.0, 1.0)) {
       val c = Array(0.3, -0.2, 0.1)

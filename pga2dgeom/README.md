@@ -1,7 +1,7 @@
 # PGA2D Geometry Module
 
 The 2d sibling of [pga3dgeom](../pga3dgeom/README.md) with the same style and terminology.
-Compared to the 3d module there is no cylinder, the sphere becomes `Pga2dCircle`,
+Compared to the 3d module there is no cylinder, rectangle, convex volume, Euler angles or camera, the sphere becomes `Pga2dCircle`,
 and triangles gain 2d-only features: an interior (exact `contains` without eps) and a signed area.
 
 ## Features

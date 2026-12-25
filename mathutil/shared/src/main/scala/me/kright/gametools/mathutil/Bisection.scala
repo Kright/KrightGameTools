@@ -4,7 +4,7 @@ package me.kright.gametools.mathutil
 object Bisection:
   /**
    * The last point on the way from `from` to `to` where the condition holds; `from` may be the greater one.
-   * The condition is to hold at `from`, to fail at `to` and to change once between them. The ends are finite.
+   * The condition is to hold at `from`, to fail at `to` and to change once between them. The ends and their sum are finite.
    * This is not checked: a condition that holds nowhere gives `from`, one that holds everywhere gives a point next to `to`.
    *
    * @param tolerance     the condition fails no farther than this from the result; at 0 the search goes on
