@@ -1,5 +1,6 @@
 package me.kright.gametools.pga3d.geom
 
+import me.kright.arrayview.ArrayView2d
 import me.kright.gametools.flatarray.FlatDoubleSerializer
 import me.kright.gametools.mathutil.CanEqualWithEps
 import me.kright.gametools.pga3d.Pga3dRotor
@@ -28,3 +29,6 @@ object Pga3dEulerYXZ:
   /** `x` is within ±π/2, and at ±π/2 `z` is 0 */
   def apply(rotor: Pga3dRotor): Pga3dEulerYXZ =
     Pga3dEuler.of(rotor.s, rotor.xy, rotor.xz, rotor.yz)((first, middle, last) => new Pga3dEulerYXZ(first, middle, last))
+
+  def apply(matrix: ArrayView2d[Double]): Pga3dEulerYXZ =
+    Pga3dEulerYXZ(Pga3dRotor.fromMatrix(matrix))

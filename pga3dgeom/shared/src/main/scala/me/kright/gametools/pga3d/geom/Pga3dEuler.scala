@@ -1,5 +1,6 @@
 package me.kright.gametools.pga3d.geom
 
+import me.kright.arrayview.ArrayView2d
 import me.kright.gametools.pga3d.Pga3dRotor
 
 object Pga3dEuler:
@@ -9,17 +10,23 @@ object Pga3dEuler:
   inline def yxz(rotor: Pga3dRotor): Pga3dEulerYXZ =
     Pga3dEulerYXZ(rotor)
 
+  inline def yxz(matrix: ArrayView2d[Double]): Pga3dEulerYXZ =
+    Pga3dEulerYXZ(matrix)
+
   inline def zyx(z: Double, y: Double, x: Double): Pga3dEulerZYX =
     Pga3dEulerZYX(z, y, x)
 
   inline def zyx(rotor: Pga3dRotor): Pga3dEulerZYX =
     Pga3dEulerZYX(rotor)
 
+  inline def zyx(matrix: ArrayView2d[Double]): Pga3dEulerZYX =
+    Pga3dEulerZYX(matrix)
+
   /**
    * For the order y, x, z. The vector a is cos - sin of the half of the middle angle, turned by the half sum
    * of the other two; b is cos + sin of it, turned by their half difference
    */
-  inline def of[T](s: Double, xy: Double, xz: Double, yz: Double)(inline make: (Double, Double, Double) => T): T =
+  private[geom] inline def of[T](s: Double, xy: Double, xz: Double, yz: Double)(inline make: (Double, Double, Double) => T): T =
     val bCos = s - yz
     val bSin = xz + xy
     var aCos = s + yz

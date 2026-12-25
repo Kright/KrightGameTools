@@ -37,6 +37,16 @@ class Pga3dEulerTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
     }
   }
 
+  test("angles from a matrix give the rotation of the matrix, near the vertical too") {
+    val offsets = Gen.oneOf(1.0, 1e-3, 1e-7, 1e-10)
+    forAll(angles, angles, offsets, Gen.oneOf(-1.0, 1.0), MinSuccessful(1000)) { (first, last, offset, up) =>
+      val yxz = Pga3dEuler.yxz(first, up * (halfPi - offset), last).toRotor
+      assert(difference(Pga3dEuler.yxz(yxz.toMatrix3d).toRotor, yxz) < 1e-14)
+      val zyx = Pga3dEuler.zyx(first, up * (halfPi - offset), last).toRotor
+      assert(difference(Pga3dEuler.zyx(zyx.toMatrix4d).toRotor, zyx) < 1e-14)
+    }
+  }
+
   checkOrder("YXZ", aboutY, aboutX, aboutZ, Pga3dEulerYXZ(_, _, _).toRotor, r => { val e = Pga3dEulerYXZ(r); (e.y, e.x, e.z) })
   checkOrder("ZYX", aboutZ, aboutY, aboutX, Pga3dEulerZYX(_, _, _).toRotor, r => { val e = Pga3dEulerZYX(r); (e.z, e.y, e.x) })
 
