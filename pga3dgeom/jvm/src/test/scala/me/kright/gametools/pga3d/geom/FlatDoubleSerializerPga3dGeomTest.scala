@@ -2,7 +2,7 @@ package me.kright.gametools.pga3d.geom
 
 import me.kright.gametools.flatarray.FlatDoubleSerializer
 import me.kright.gametools.pga3d.FlatDoubleSerializerPga3dTest.myCheck
-import me.kright.gametools.pga3d.Pga3dPoint
+import me.kright.gametools.pga3d.{Pga3dGenerators, Pga3dPoint}
 import org.scalacheck.Gen
 import org.scalatest.funsuite.AnyFunSuiteLike
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
@@ -23,6 +23,8 @@ class FlatDoubleSerializerPga3dGeomTest extends AnyFunSuiteLike with ScalaCheckP
     assert(FlatDoubleSerializer.getSize[Pga3dContact] == 7)
     assert(FlatDoubleSerializer.getSize[Pga3dRectangle] == 9)
     assert(FlatDoubleSerializer.getSize[Pga3dViewWindow] == 4)
+    assert(FlatDoubleSerializer.getSize[Pga3dEulerYXZ] == 3)
+    assert(FlatDoubleSerializer.getSize[Pga3dEulerZYX] == 3)
   }
 
   test("check serialization and deserialization") {
@@ -39,4 +41,6 @@ class FlatDoubleSerializerPga3dGeomTest extends AnyFunSuiteLike with ScalaCheckP
     myCheck(for (p <- Pga3dPhysicsGenerators.pointIn(box); n <- Pga3dPhysicsGenerators.vectorIn(box); d <- radii) yield Pga3dContact(p, n, d))
     myCheck(Pga3dPhysicsGenerators.rectangleWithCenterIn(box))
     myCheck(Pga3dViewGenerators.windows)
+    myCheck(Pga3dGenerators.normalizedRotors.map(Pga3dEulerYXZ(_)))
+    myCheck(Pga3dGenerators.normalizedRotors.map(Pga3dEulerZYX(_)))
   }

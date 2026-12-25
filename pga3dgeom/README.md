@@ -213,6 +213,14 @@ dda.doStep()
 val (x, y, z) = (dda.x, dda.y, dda.z)
 ```
 
+### `Pga3dEulerYXZ` and `Pga3dEulerZYX`
+Euler angles in radians, about the own axes of the body: `YXZ` for y up and forward along z,
+`ZYX` for z up and forward along x.
+```scala
+val angles = Pga3dEulerYXZ(rotor)
+val turned = angles.copy(y = angles.y + 0.1).toRotor
+```
+
 ### `Pga3dMatrix4d`
 4x4 matrices of the [matrix](../matrix/README.md) module, applied to the column (x, y, z, 1) of a point.
 ```scala
