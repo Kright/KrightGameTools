@@ -2,7 +2,7 @@ package me.kright.gametools.pga3d.geom
 
 import me.kright.gametools.flatarray.FlatDoubleSerializer
 import me.kright.gametools.mathutil.CanEqualWithEps
-import me.kright.gametools.pga3d.{Pga3dMotor, Pga3dPoint, Pga3dRotor, Pga3dTranslator, Pga3dVector}
+import me.kright.gametools.pga3d.{Pga3dMotor, Pga3dPoint, Pga3dRotor, Pga3dTransform, Pga3dTranslator, Pga3dVector}
 
 /**
  * a capsule: all points within r of the segment [a, b], stored as the two hemisphere
@@ -100,6 +100,10 @@ object Pga3dCapsule:
   extension (m: Pga3dMotor)
     def sandwich(capsule: Pga3dCapsule): Pga3dCapsule =
       capsule.map(m.sandwich(_).toPointUnsafe)
+
+  extension (transform: Pga3dTransform)
+    def sandwich(capsule: Pga3dCapsule): Pga3dCapsule =
+      capsule.map(transform.sandwich)
 
   extension (t: Pga3dTranslator)
     def sandwich(capsule: Pga3dCapsule): Pga3dCapsule =

@@ -95,6 +95,10 @@ object Pga3dEdge:
     def sandwich(edge: Pga3dEdge): Pga3dEdge =
       edge.map(p.sandwich(_).toPointUnsafe)
 
+  extension (transform: Pga3dTransform)
+    def sandwich(edge: Pga3dEdge): Pga3dEdge =
+      edge.map(transform.sandwich)
+
   extension (p: Pga3dTranslator)
     def sandwich(edge: Pga3dEdge): Pga3dEdge =
       edge.map(p.sandwich)

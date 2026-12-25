@@ -2,7 +2,7 @@ package me.kright.gametools.pga3d.geom
 
 import me.kright.gametools.flatarray.FlatDoubleSerializer
 import me.kright.gametools.mathutil.CanEqualWithEps
-import me.kright.gametools.pga3d.{Pga3dPoint, Pga3dVector}
+import me.kright.gametools.pga3d.{Pga3dMotor, Pga3dPoint, Pga3dRotor, Pga3dTransform, Pga3dTranslator, Pga3dVector}
 
 case class Pga3dSphere(center: Pga3dPoint,
                        r: Double) derives CanEqual, CanEqualWithEps, FlatDoubleSerializer:
@@ -47,3 +47,21 @@ case class Pga3dSphere(center: Pga3dPoint,
       if (normal.normSquare > 0.5) Pga3dContact(nearest, normal, r) else null
     }
   }
+
+
+object Pga3dSphere:
+  extension (motor: Pga3dMotor)
+    def sandwich(sphere: Pga3dSphere): Pga3dSphere =
+      sphere.copy(center = motor.sandwich(sphere.center).toPointUnsafe)
+
+  extension (transform: Pga3dTransform)
+    def sandwich(sphere: Pga3dSphere): Pga3dSphere =
+      sphere.copy(center = transform.sandwich(sphere.center))
+
+  extension (translator: Pga3dTranslator)
+    def sandwich(sphere: Pga3dSphere): Pga3dSphere =
+      sphere.copy(center = translator.sandwich(sphere.center))
+
+  extension (rotor: Pga3dRotor)
+    def sandwich(sphere: Pga3dSphere): Pga3dSphere =
+      sphere.copy(center = rotor.sandwich(sphere.center).toPointUnsafe)

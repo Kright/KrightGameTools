@@ -1,6 +1,6 @@
 package me.kright.gametools.pga3d.geom
 
-import me.kright.gametools.pga3d.{Pga3dPlane, Pga3dPoint, Pga3dVector}
+import me.kright.gametools.pga3d.{Pga3dMotor, Pga3dPlane, Pga3dPoint, Pga3dRotor, Pga3dTransform, Pga3dTranslator, Pga3dVector}
 import me.kright.gametools.flatarray.FlatDoubleSerializer
 import me.kright.gametools.mathutil.CanEqualWithEps
 
@@ -221,6 +221,22 @@ case class Pga3dTriangle(a: Pga3dPoint,
 
 
 object Pga3dTriangle:
+  extension (motor: Pga3dMotor)
+    def sandwich(triangle: Pga3dTriangle): Pga3dTriangle =
+      triangle.map(motor.sandwich(_).toPointUnsafe)
+
+  extension (transform: Pga3dTransform)
+    def sandwich(triangle: Pga3dTriangle): Pga3dTriangle =
+      triangle.map(transform.sandwich)
+
+  extension (translator: Pga3dTranslator)
+    def sandwich(triangle: Pga3dTriangle): Pga3dTriangle =
+      triangle.map(translator.sandwich)
+
+  extension (rotor: Pga3dRotor)
+    def sandwich(triangle: Pga3dTriangle): Pga3dTriangle =
+      triangle.map(rotor.sandwich(_).toPointUnsafe)
+
   private inline def outsideAxis(p: Double, radius: Double, a: Double, b: Double, c: Double): Boolean = {
     val lo = p - radius
     val hi = p + radius

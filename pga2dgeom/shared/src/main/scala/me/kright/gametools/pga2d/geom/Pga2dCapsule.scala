@@ -2,7 +2,7 @@ package me.kright.gametools.pga2d.geom
 
 import me.kright.gametools.flatarray.FlatDoubleSerializer
 import me.kright.gametools.mathutil.CanEqualWithEps
-import me.kright.gametools.pga2d.{Pga2dMotor, Pga2dPoint, Pga2dRotor, Pga2dTranslator, Pga2dVector}
+import me.kright.gametools.pga2d.{Pga2dMotor, Pga2dPoint, Pga2dRotor, Pga2dTransform, Pga2dTranslator, Pga2dVector}
 
 /**
  * a 2d capsule (stadium): all points within r of the segment [a, b], stored as the two
@@ -61,6 +61,10 @@ object Pga2dCapsule:
   extension (m: Pga2dMotor)
     def sandwich(capsule: Pga2dCapsule): Pga2dCapsule =
       capsule.map(m.sandwich(_).toPointUnsafe)
+
+  extension (transform: Pga2dTransform)
+    def sandwich(capsule: Pga2dCapsule): Pga2dCapsule =
+      capsule.map(transform.sandwich)
 
   extension (t: Pga2dTranslator)
     def sandwich(capsule: Pga2dCapsule): Pga2dCapsule =

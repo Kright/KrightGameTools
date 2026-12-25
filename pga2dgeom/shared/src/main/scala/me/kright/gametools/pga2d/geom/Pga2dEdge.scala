@@ -95,6 +95,10 @@ object Pga2dEdge:
     def sandwich(edge: Pga2dEdge): Pga2dEdge =
       edge.map(p.sandwich(_).toPointUnsafe)
 
+  extension (transform: Pga2dTransform)
+    def sandwich(edge: Pga2dEdge): Pga2dEdge =
+      edge.map(transform.sandwich)
+
   extension (p: Pga2dTranslator)
     def sandwich(edge: Pga2dEdge): Pga2dEdge =
       edge.map(p.sandwich)

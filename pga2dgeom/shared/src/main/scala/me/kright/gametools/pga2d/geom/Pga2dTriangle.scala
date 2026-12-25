@@ -2,7 +2,7 @@ package me.kright.gametools.pga2d.geom
 
 import me.kright.gametools.flatarray.FlatDoubleSerializer
 import me.kright.gametools.mathutil.CanEqualWithEps
-import me.kright.gametools.pga2d.{Pga2dPoint, Pga2dVector}
+import me.kright.gametools.pga2d.{Pga2dMotor, Pga2dPoint, Pga2dRotor, Pga2dTransform, Pga2dTranslator, Pga2dVector}
 
 case class Pga2dTriangle(a: Pga2dPoint,
                          b: Pga2dPoint,
@@ -215,6 +215,22 @@ case class Pga2dTriangle(a: Pga2dPoint,
 
 
 object Pga2dTriangle:
+  extension (motor: Pga2dMotor)
+    def sandwich(triangle: Pga2dTriangle): Pga2dTriangle =
+      triangle.map(motor.sandwich(_).toPointUnsafe)
+
+  extension (transform: Pga2dTransform)
+    def sandwich(triangle: Pga2dTriangle): Pga2dTriangle =
+      triangle.map(transform.sandwich)
+
+  extension (translator: Pga2dTranslator)
+    def sandwich(triangle: Pga2dTriangle): Pga2dTriangle =
+      triangle.map(translator.sandwich)
+
+  extension (rotor: Pga2dRotor)
+    def sandwich(triangle: Pga2dTriangle): Pga2dTriangle =
+      triangle.map(rotor.sandwich(_).toPointUnsafe)
+
   /** > 0 when a -> b -> c turns counter-clockwise */
   private inline def orient(a: Pga2dPoint, b: Pga2dPoint, c: Pga2dPoint): Double =
     (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)

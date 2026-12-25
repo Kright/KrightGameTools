@@ -2,7 +2,7 @@ package me.kright.gametools.pga3d.geom
 
 import me.kright.gametools.flatarray.FlatDoubleSerializer
 import me.kright.gametools.mathutil.CanEqualWithEps
-import me.kright.gametools.pga3d.{Pga3dMotor, Pga3dPlane, Pga3dPoint, Pga3dRotor, Pga3dTranslator, Pga3dVector}
+import me.kright.gametools.pga3d.{Pga3dMotor, Pga3dPlane, Pga3dPoint, Pga3dRotor, Pga3dTransform, Pga3dTranslator, Pga3dVector}
 
 /** `halfRight` and `halfUp` are perpendicular, which is not checked */
 case class Pga3dRectangle(center: Pga3dPoint,
@@ -50,6 +50,14 @@ object Pga3dRectangle:
         center = m.sandwich(rectangle.center).toPointUnsafe,
         halfRight = m.sandwich(rectangle.halfRight),
         halfUp = m.sandwich(rectangle.halfUp),
+      )
+
+  extension (transform: Pga3dTransform)
+    def sandwich(rectangle: Pga3dRectangle): Pga3dRectangle =
+      Pga3dRectangle(
+        center = transform.sandwich(rectangle.center),
+        halfRight = transform.sandwich(rectangle.halfRight),
+        halfUp = transform.sandwich(rectangle.halfUp),
       )
 
   extension (t: Pga3dTranslator)

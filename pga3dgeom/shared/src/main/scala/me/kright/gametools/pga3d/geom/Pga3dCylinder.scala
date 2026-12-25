@@ -2,7 +2,7 @@ package me.kright.gametools.pga3d.geom
 
 import me.kright.gametools.flatarray.FlatDoubleSerializer
 import me.kright.gametools.mathutil.CanEqualWithEps
-import me.kright.gametools.pga3d.{Pga3dBivector, Pga3dMotor, Pga3dPoint, Pga3dRotor, Pga3dTranslator, Pga3dVector}
+import me.kright.gametools.pga3d.{Pga3dBivector, Pga3dMotor, Pga3dPoint, Pga3dRotor, Pga3dTransform, Pga3dTranslator, Pga3dVector}
 
 /**
  * a cylinder: all points within r of the axis segment [a, b], cut by the two flat cap planes
@@ -105,6 +105,10 @@ object Pga3dCylinder:
   extension (m: Pga3dMotor)
     def sandwich(cylinder: Pga3dCylinder): Pga3dCylinder =
       cylinder.map(m.sandwich(_).toPointUnsafe)
+
+  extension (transform: Pga3dTransform)
+    def sandwich(cylinder: Pga3dCylinder): Pga3dCylinder =
+      cylinder.map(transform.sandwich)
 
   extension (t: Pga3dTranslator)
     def sandwich(cylinder: Pga3dCylinder): Pga3dCylinder =

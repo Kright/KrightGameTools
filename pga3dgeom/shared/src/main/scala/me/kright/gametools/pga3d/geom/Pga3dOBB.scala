@@ -127,6 +127,10 @@ object Pga3dOBB:
     def sandwich(box: Pga3dOBB): Pga3dOBB =
       box.copy(motor = m.geometric(box.motor))
 
+  extension (transform: Pga3dTransform)
+    def sandwich(box: Pga3dOBB): Pga3dOBB =
+      box.copy(motor = transform.motor.geometric(box.motor))
+
   extension (t: Pga3dTranslator)
     def sandwich(box: Pga3dOBB): Pga3dOBB =
       box.copy(motor = t.geometric(box.motor))
