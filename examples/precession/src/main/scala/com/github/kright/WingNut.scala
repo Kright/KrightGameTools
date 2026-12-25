@@ -3,6 +3,7 @@ package com.github.kright
 import com.badlogic.gdx.math.Matrix4
 import me.kright.gametools.pga3d.*
 import me.kright.gametools.pga3d.physics.*
+import me.kright.gametools.physics1d.OdeSolverRK4
 
 class WingNut:
   private def state = Pga3dPhysicsBody(
@@ -12,11 +13,11 @@ class WingNut:
   )
 
   val step = 0.001
-  val system = Pga3dPhysicsSystem(Array(state), Pga3dPhysicsSolverRK4)
+  val system = Pga3dPhysicsSystem(Array(state), OdeSolverRK4)
   var t: Double = 0.0
 
   def rotation: Pga3dRotor =
-    system.state(0).motor.toRotorUnsafe
+    system.bodies(0).motor.toRotorUnsafe
 
   def setToMatrix(m: Matrix4): Unit =
     val t = Pga3dTransform(rotation.toMotor)
@@ -36,5 +37,5 @@ class WingNut:
     val tt = t + dtSeconds
     while (t < tt) {
       t += step
-      system.doStep(step, addForquesToBodies = { _ => () })
+      system.doStep(step, addForces = { _ => () })
     }

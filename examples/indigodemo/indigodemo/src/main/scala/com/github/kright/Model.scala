@@ -3,10 +3,11 @@ package com.github.kright
 import com.github.kright.Model.*
 import me.kright.gametools.pga3d.{Pga3dBivector, Pga3dPoint, Pga3dTranslator, Pga3dVector}
 import me.kright.gametools.pga3d.physics.*
+import me.kright.gametools.physics1d.OdeSolverRK4
 
 final case class Model(time: Double,
                        systemTime: Double,
-                       system: Pga3dPhysicsSystem):
+                       system: Pga3dPhysicsSystem[Pga3dPhysicsBody]):
 
   def afterTime(addTime: Double): Model = {
     val newTime = time + addTime
@@ -21,13 +22,13 @@ final case class Model(time: Double,
     Model(newTime, systemTime + stepsCount * step, newSystem)
   }
 
-  private def doSteps(dt: Double, count: Int, newSystem: Pga3dPhysicsSystem): Unit = {
+  private def doSteps(dt: Double, count: Int, newSystem: Pga3dPhysicsSystem[Pga3dPhysicsBody]): Unit = {
     for _ <- 0 until count do
       newSystem.doStep(
         dt,
-        addForquesToBodies = _ => {
-          val body0 = newSystem.state(0)
-          val body1 = newSystem.state(1)
+        addForces = _ => {
+          val body0 = newSystem.bodies(0)
+          val body1 = newSystem.bodies(1)
           val center0 = body0.globalCenter
           val center1 = body1.globalCenter
 
@@ -49,9 +50,9 @@ final case class Model(time: Double,
       )
   }
 
-  private def clone(system: Pga3dPhysicsSystem): Pga3dPhysicsSystem =
+  private def clone(system: Pga3dPhysicsSystem[Pga3dPhysicsBody]): Pga3dPhysicsSystem[Pga3dPhysicsBody] =
     Pga3dPhysicsSystem(
-      system.state.map(body => Pga3dPhysicsBody(body.inertia, body.transform, body.localB)),
+      system.bodies.map(body => Pga3dPhysicsBody(body.inertia, body.transform, body.localB)),
       system.solver
     )
 
@@ -69,7 +70,7 @@ object Model:
     time = 0.0,
     systemTime = 0.0,
     system = Pga3dPhysicsSystem(
-      state = Array(
+      bodies = Array(
         Pga3dPhysicsBody(
           inertia = Pga3dInertiaSimple(1.0, 1.0),
           motor = Pga3dTranslator
@@ -85,6 +86,6 @@ object Model:
           localB = Pga3dBivector(wx = 0.0)
         )
       ),
-      solver = Pga3dPhysicsSolverRK4
+      solver = OdeSolverRK4
     )
   )

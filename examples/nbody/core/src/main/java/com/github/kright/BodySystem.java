@@ -3,6 +3,7 @@ package com.github.kright;
 import com.badlogic.gdx.math.Vector2;
 import me.kright.gametools.pga3d.*;
 import me.kright.gametools.pga3d.physics.*;
+import me.kright.gametools.physics1d.OdeSolverRK4$;
 import scala.runtime.BoxedUnit;
 
 import java.util.ArrayList;
@@ -12,7 +13,7 @@ public class BodySystem {
 
     private final int nBodies;
     private final double gravity;
-    private final Pga3dPhysicsSystem bodySystem;
+    private final Pga3dPhysicsSystem<Pga3dPhysicsBody> bodySystem;
 
     public BodySystem(int nBodies, double gravity) {
         this.nBodies = nBodies;
@@ -42,20 +43,18 @@ public class BodySystem {
             bodies.add(new Pga3dPhysicsBody(new Pga3dInertiaSimple(mass, mass), Pga3dTranslator.addVector(position).toMotor(), velocity.toBivector()));
         }
 
-        Pga3dPhysicsSolver solver = Pga3dPhysicsSolverRK4$.MODULE$;
-
-        bodySystem = new Pga3dPhysicsSystem(bodies.toArray(new Pga3dPhysicsBody[0]), solver, 0.0);
+        bodySystem = new Pga3dPhysicsSystem<>(bodies.toArray(new Pga3dPhysicsBody[0]), OdeSolverRK4$.MODULE$, 0.0, null);
     }
 
     public void step(double dt) {
         bodySystem.doStep(dt, (unused) -> {
             for (int i = 0; i < nBodies; i++) {
-                var body1 = bodySystem.state()[i];
+                var body1 = bodySystem.bodies()[i];
                 var pos1 = body1.globalCenter();
                 var m1 = body1.inertia().mass();
 
                 for (int j = i + 1; j < nBodies; j++) {
-                    var body2 = bodySystem.state()[j];
+                    var body2 = bodySystem.bodies()[j];
                     var pos2 = body2.globalCenter();
                     var m2 = body2.inertia().mass();
 
@@ -75,7 +74,7 @@ public class BodySystem {
     public Pga3dPoint[] positions() {
         Pga3dPoint[] positions = new Pga3dPoint[nBodies];
 
-        var bodies = bodySystem.state();
+        var bodies = bodySystem.bodies();
         for (int i = 0; i < nBodies; i++) {
             positions[i] = bodies[i].globalCenter();
         }

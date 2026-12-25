@@ -13,8 +13,8 @@ object ViewModel:
     val firstConnectionPoint = Model.firstBodyConnectionPoint
     val secondConnectionPoint = Model.secondBodyConnectionPoint
 
-    val firstBodyCenter = model.system.state(0).globalCenter
-    val secondBodyCenter = model.system.state(1).globalCenter
+    val firstBodyCenter = model.system.bodies(0).globalCenter
+    val secondBodyCenter = model.system.bodies(1).globalCenter
 
     ViewModel(
       toPoint(firstConnectionPoint),
