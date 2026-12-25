@@ -118,6 +118,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and up to 30% less for 100'000, where the bodies do not fit into the cache.
 - matrix depends on arrayview 0.4.2.
 
+### Fixed
+
+- pga3dgeom, pga2dgeom: `intersects(edge)` and `intersection(edge)` of a flat AABB missed edges that go through it.
+
 ## [0.12.0] - 2026-11-11
 
 ### Added

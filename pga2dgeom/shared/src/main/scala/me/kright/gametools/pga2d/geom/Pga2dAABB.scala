@@ -355,22 +355,11 @@ private class MinMaxSearcher:
       return
     }
 
-    if (edgeMin < min) {
-      val newT = (min - edgeMin) / dist
-
-      if (edgeNotReversed) {
-        updateLower(newT)
-      } else {
-        updateUpper(1.0 - newT)
-      }
-    }
-
-    if (max < edgeMax) {
-      val newT = (edgeMax - max) / dist
-
-      if (edgeNotReversed) {
-        updateUpper(1.0 - newT)
-      } else {
-        updateLower(newT)
-      }
+    // both bounds are counted from the same end: for a flat box they are equal to the bit
+    if (edgeNotReversed) {
+      if (edgeMin < min) updateLower((min - edgeMin) / dist)
+      if (max < edgeMax) updateUpper((max - edgeMin) / dist)
+    } else {
+      if (max < edgeMax) updateLower((edgeMax - max) / dist)
+      if (edgeMin < min) updateUpper((edgeMax - min) / dist)
     }

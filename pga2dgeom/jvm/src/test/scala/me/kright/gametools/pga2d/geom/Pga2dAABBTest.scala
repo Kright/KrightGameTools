@@ -264,3 +264,13 @@ class Pga2dAABBTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
     assert(aabb.expand(100).intersects(triangle)) // triangle fully inside aabb
     assert(!Pga2dAABB(Pga2dPoint(100, 100)).expand(0.5).intersects(triangle))
   }
+
+  test("an edge through a flat aabb intersects it, in both directions") {
+    val flat = Pga2dAABB(Pga2dPoint(-1, 0), Pga2dPoint(1, 0))
+    val inside = Gen.choose(-0.99, 0.99)
+    val height = Gen.choose(0.01, 5.0)
+    forAll(inside, inside, height, height, MinSuccessful(1000)) { (ax, bx, above, below) =>
+      val edge = Pga2dEdge(Pga2dPoint(ax, above), Pga2dPoint(bx, -below))
+      assert(flat.intersects(edge) && flat.intersects(edge.reversed))
+    }
+  }

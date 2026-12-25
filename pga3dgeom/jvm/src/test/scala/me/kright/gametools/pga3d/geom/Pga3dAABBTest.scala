@@ -272,3 +272,13 @@ class Pga3dAABBTest extends AnyFunSuiteLike with ScalaCheckPropertyChecks:
     val triangle = Pga3dTriangle(a = Pga3dPoint(x = -10.0, y = 0.0, z = -10.0), b = Pga3dPoint(x = 10.0, y = 0.0, z = 10.0), c = Pga3dPoint(x = 10.0, y = 0.0, z = -10.0))
     assert(triangle.intersects(edge, eps = 1e-15))
   }
+
+  test("an edge through a flat aabb intersects it, in both directions") {
+    val flat = Pga3dAABB(Pga3dPoint(-1, -1, 0), Pga3dPoint(1, 1, 0))
+    val inside = Gen.choose(-0.99, 0.99)
+    val height = Gen.choose(0.01, 5.0)
+    forAll(inside, inside, inside, inside, height, height, MinSuccessful(1000)) { (ax, ay, bx, by, above, below) =>
+      val edge = Pga3dEdge(Pga3dPoint(ax, ay, above), Pga3dPoint(bx, by, -below))
+      assert(flat.intersects(edge) && flat.intersects(edge.reversed))
+    }
+  }
