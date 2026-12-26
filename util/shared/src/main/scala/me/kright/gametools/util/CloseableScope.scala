@@ -10,6 +10,14 @@ final class CloseableScope extends AutoCloseable:
     resources += resource
     resource
 
+  inline def addOrCloseScope[T <: AutoCloseable](inline make: T): T =
+    this.closeOnFailure {
+      this (make)
+    }
+
+  inline def onClose(inline callback: => Unit): Unit =
+    resources += (() => callback)
+
   def detach(resource: AutoCloseable): Boolean =
     val i = resources.lastIndexWhere(_ eq resource)
     if (i < 0) return false

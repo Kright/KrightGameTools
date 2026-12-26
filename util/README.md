@@ -19,6 +19,34 @@ final class Renderer extends AutoCloseable {
 }
 ```
 
+A constructor that throws halfway leaves nobody to call `close()`. A field made by `scope.addOrCloseScope` closes those before it then:
+
+```scala
+private val vertices = scope.addOrCloseScope(new GpuBuffer(...))
+private val shader = scope.addOrCloseScope(new Shader(...))
+```
+
+Only a failure to make the field is caught: after an exception between the fields the scope stays open.
+
+What is not an `AutoCloseable` is registered by its action: `scope.onClose(glDeleteBuffers(id))`.
+
+## closeOnFailure
+
+For the steps between making a resource and giving it away: if one of them throws, the resource is closed, and an exception of
+that `close()` is added to the suppressed ones.
+
+```scala
+import me.kright.gametools.util.closeOnFailure
+
+def load(file: Path): Texture = {
+  val texture = new Texture(...)
+  texture.closeOnFailure {
+    texture.upload(read(file))
+    texture
+  }
+}
+```
+
 ## Locks
 
 ```scala
