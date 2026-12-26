@@ -15,14 +15,20 @@ class SrgbTest extends AnyFunSuite {
     }
   }
 
-  test("every byte comes back") {
-    for (byte <- 0 to 255) assert(precomputed.fromLinear(precomputed.toLinear(byte)) == byte)
+  test("every byte comes back from 3300 steps on") {
+    for (steps <- Seq(3300, 5000, 16383, 65535)) {
+      val curve = new SrgbCurvePrecomputed(steps)
+      for (byte <- 0 to 255) assert(curve.fromLinear(curve.toLinear(byte)) == byte, steps)
+    }
   }
 
-  test("a byte of the table is within 0.6 of the curve") {
-    for (i <- 0 to 1000000) {
-      val light = i / 1000000f
-      assert(math.abs(precomputed.fromLinear(light) - SrgbCurve.fromLinear(light) * 255) < 0.6, light)
+  test("a byte of the table is within 0.5 + 1650 / steps of the curve") {
+    for (steps <- Seq(1000, 3300, 16383, 65535)) {
+      val curve = new SrgbCurvePrecomputed(steps)
+      for (i <- 0 to 1000000) {
+        val light = i / 1000000f
+        assert(math.abs(curve.fromLinear(light) - SrgbCurve.fromLinear(light) * 255) < 0.5 + 1650.0 / steps, (steps, light))
+      }
     }
   }
 
