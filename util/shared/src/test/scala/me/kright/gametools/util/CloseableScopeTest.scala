@@ -49,6 +49,17 @@ class CloseableScopeTest extends AnyFunSuite {
     assert(journal.closed == ArrayBuffer("after", "action", "before"))
   }
 
+  test("close() closes the rest when two resources throw the same exception") {
+    val journal = new Journal
+    val cause = new IllegalStateException("cause")
+    val scope = new CloseableScope()
+    scope(journal.resource("a"))
+    scope.onClose(throw cause)
+    scope.onClose(throw cause)
+    assert(intercept[IllegalStateException](scope.close()) eq cause)
+    assert(journal.closed == ArrayBuffer("a"))
+  }
+
   test("closeOnFailure leaves the resource open when the steps succeed, and gives their result") {
     val journal = new Journal
     assert(journal.resource("a").closeOnFailure(42) == 42)

@@ -9,6 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - util: `AutoCloseable.closeOnFailure`, `CloseableScope.addOrCloseScope`, `CloseableScope.onClose`.
 
+### Fixed
+
+- util: `CloseableScope.close()` closes the rest when two resources throw the same exception.
+
 ## [0.13.1] - 2026-12-26
 
 ### Added

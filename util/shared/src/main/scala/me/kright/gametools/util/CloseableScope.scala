@@ -48,7 +48,7 @@ object CloseableScope:
         } catch {
           case e: Throwable =>
             if (failure == null) failure = e
-            else failure.addSuppressed(e)
+            else if (e ne failure) failure.addSuppressed(e)
         }
         i -= 1
       }
