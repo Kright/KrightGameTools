@@ -42,24 +42,24 @@ You don't need all the modules listed below: pick the ones you use, see [module 
 
 ```scala
 libraryDependencies ++= Seq(
-  "me.kright" %% "gametools-mathutil" % "0.13.1",
-  "me.kright" %% "gametools-util" % "0.13.1",
-  "me.kright" %% "gametools-flatarray" % "0.13.1",
-  "me.kright" %% "gametools-vector" % "0.13.1",
-  "me.kright" %% "gametools-matrix" % "0.13.1",
-  "me.kright" %% "gametools-pga2d" % "0.13.1",
-  "me.kright" %% "gametools-pga2dgeom" % "0.13.1",
-  "me.kright" %% "gametools-pga3d" % "0.13.1",
-  "me.kright" %% "gametools-pga3dgeom" % "0.13.1",
-  "me.kright" %% "gametools-physics1d" % "0.13.1",
-  "me.kright" %% "gametools-pga3dphysics" % "0.13.1"
+  "me.kright" %% "gametools-mathutil" % "0.13.2",
+  "me.kright" %% "gametools-util" % "0.13.2",
+  "me.kright" %% "gametools-flatarray" % "0.13.2",
+  "me.kright" %% "gametools-vector" % "0.13.2",
+  "me.kright" %% "gametools-matrix" % "0.13.2",
+  "me.kright" %% "gametools-pga2d" % "0.13.2",
+  "me.kright" %% "gametools-pga2dgeom" % "0.13.2",
+  "me.kright" %% "gametools-pga3d" % "0.13.2",
+  "me.kright" %% "gametools-pga3dgeom" % "0.13.2",
+  "me.kright" %% "gametools-physics1d" % "0.13.2",
+  "me.kright" %% "gametools-pga3dphysics" % "0.13.2"
 )
 ```
 
 For Scala.js use `%%%` instead of `%%`:
 
 ```scala
-libraryDependencies += "me.kright" %%% "gametools-pga3d" % "0.13.1"
+libraryDependencies += "me.kright" %%% "gametools-pga3d" % "0.13.2"
 ```
 
 ### Gradle
@@ -68,17 +68,17 @@ Note: suffix `_3` is for Scala 3.
 
 ```groovy
 dependencies {
-  implementation 'me.kright:gametools-mathutil_3:0.13.1'
-  implementation 'me.kright:gametools-util_3:0.13.1'
-  implementation 'me.kright:gametools-flatarray_3:0.13.1'
-  implementation 'me.kright:gametools-vector_3:0.13.1'
-  implementation 'me.kright:gametools-matrix_3:0.13.1'
-  implementation 'me.kright:gametools-pga2d_3:0.13.1'
-  implementation 'me.kright:gametools-pga2dgeom_3:0.13.1'
-  implementation 'me.kright:gametools-pga3d_3:0.13.1'
-  implementation 'me.kright:gametools-pga3dgeom_3:0.13.1'
-  implementation 'me.kright:gametools-physics1d_3:0.13.1'
-  implementation 'me.kright:gametools-pga3dphysics_3:0.13.1'
+  implementation 'me.kright:gametools-mathutil_3:0.13.2'
+  implementation 'me.kright:gametools-util_3:0.13.2'
+  implementation 'me.kright:gametools-flatarray_3:0.13.2'
+  implementation 'me.kright:gametools-vector_3:0.13.2'
+  implementation 'me.kright:gametools-matrix_3:0.13.2'
+  implementation 'me.kright:gametools-pga2d_3:0.13.2'
+  implementation 'me.kright:gametools-pga2dgeom_3:0.13.2'
+  implementation 'me.kright:gametools-pga3d_3:0.13.2'
+  implementation 'me.kright:gametools-pga3dgeom_3:0.13.2'
+  implementation 'me.kright:gametools-physics1d_3:0.13.2'
+  implementation 'me.kright:gametools-pga3dphysics_3:0.13.2'
 }
 ```
 
