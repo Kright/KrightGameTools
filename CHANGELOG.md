@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - util: `AutoCloseable.closeOnFailure`, `CloseableScope.addOrCloseScope`, `CloseableScope.onClose`.
+- mathutil: `MathUtil.smoothStep`, `clamp` and `square` for `Float`, `SrgbCurve`, `SrgbCurvePrecomputed`.
 
 ### Fixed
 

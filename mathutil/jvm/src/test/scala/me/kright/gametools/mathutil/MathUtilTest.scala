@@ -21,6 +21,21 @@ class MathUtilTest extends AnyFunSuite:
     assert(Double.NaN.clamp(-1.0, 1.0).isNaN)
   }
 
+  test("clamp of Float") {
+    assert(0.5f.clamp(-1f, 2f) == 0.5f)
+    assert((-3f).clamp(-1f, 2f) == -1f)
+    assert(3f.clamp(-1f, 2f) == 2f)
+    assert(Float.NegativeInfinity.clamp(-1f, 2f) == -1f)
+    assert(Float.PositiveInfinity.clamp(-1f, 2f) == 2f)
+    assert(Float.NaN.clamp(-1f, 2f).isNaN)
+  }
+
+  test("square") {
+    val ofDouble: Double = (-1.5).square
+    val ofFloat: Float = (-1.5f).square
+    assert(ofDouble == 2.25 && ofFloat == 2.25f)
+  }
+
   test("clamp corner cases are inside clamp") {
     val low = -1.0
     val high = 1.0
@@ -105,4 +120,11 @@ class MathUtilTest extends AnyFunSuite:
 
     assert(minNanSafe(nan, nan, nan).isNaN)
     assert(maxNanSafe(nan, nan, nan).isNaN)
+  }
+
+  test("smoothStep is level outside of its ends, goes up between them and falls when they are swapped") {
+    assert(smoothStep(2, 4, 1) == 0 && smoothStep(2, 4, 2) == 0 && smoothStep(2, 4, 4) == 1 && smoothStep(2, 4, 5) == 1)
+    assert(smoothStep(2, 4, 3) == 0.5 && smoothStep(2, 4, 2.5) == 0.15625)
+    assert(smoothStep(4, 2, 2.5) == 1 - 0.15625)
+    assert((0 to 100).map(i => smoothStep(i / 100.0)).sliding(2).forall(pair => pair(0) < pair(1)))
   }

@@ -29,6 +29,15 @@ object MathUtil:
   def interpolate(a: Double, b: Double, t: Double): Double =
     a * (1.0 - t) + b * t
 
+  /** 0 up to `from`, 1 after `to`, between them a cubic that is level at both ends; `from > to` gives the falling one,
+   * `from == to` is not supported */
+  def smoothStep(from: Double, to: Double, x: Double): Double =
+    smoothStep((x - from) / (to - from))
+
+  def smoothStep(t: Double): Double =
+    val inside = t.clamp(0.0, 1.0)
+    inside * inside * (3 - 2 * inside)
+
   /**
    * like math.min, but if exactly one argument is NaN, returns the other one
    * (math.min propagates NaN). Returns NaN only if both arguments are NaN.
@@ -68,6 +77,20 @@ object MathUtil:
 
     def square: Double =
       d * d
+
+  extension (f: Float) {
+    /**
+     * @return value in range [lower, upper] or NaN if f is NaN
+     */
+    def clamp(lower: Float, upper: Float): Float = {
+      if (f < lower) lower
+      else if (f > upper) upper
+      else f
+    }
+
+    def square: Float =
+      f * f
+  }
 
 
   extension [T](arr: Array[T])
