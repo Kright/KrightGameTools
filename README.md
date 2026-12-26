@@ -105,7 +105,7 @@ the narrowest-result-type rule) are described in [pga-concepts.md](pga-concepts.
 * [**mathutil**](mathutil/README.md): small utilities shared by the other modules - fast math operations, fast ranges
   for loop iterations, precision-related helpers.
 * [**util**](util/README.md): general-purpose helpers that are not about math - `CloseableScope`, which closes all
-  the resources of an owner in one call.
+  the resources of an owner in one call, `withLock` for the locks of `java.util.concurrent`.
 * [**flatarray**](flatarray/README.md): flat storage of small all-Double structs (PGA points, vectors, rotors,
   triangles, etc.) as runs of `Double`s in an `Array[Double]`: the `FlatDoubleSerializer` typeclass (derivable,
   recursing into nested case classes) plus `FlatArray`/`FlatBuffer`/`FlatView` with a compile-time-inlined hot

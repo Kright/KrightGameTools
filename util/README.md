@@ -19,3 +19,15 @@ final class Renderer extends AutoCloseable {
 }
 ```
 
+## Locks
+
+```scala
+import me.kright.gametools.util.withLock
+
+lock.withLock { queue.add(task) }
+
+val value = readWriteLock.readLock.withLock { cache.get(key) }
+readWriteLock.writeLock.withLock { cache.put(key, newValue) }
+```
+
+The method is inlined: the body does not become a lambda, and a `return` inside it is an ordinary one.
